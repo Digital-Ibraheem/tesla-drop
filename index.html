@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tesla Drop">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>@font-face{font-family:"Schibsted Grotesk";font-weight:400;font-style:normal;font-display:swap;src:url(schibsted-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-weight:500;font-style:normal;font-display:swap;src:url(schibsted-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-weight:600;font-style:normal;font-display:swap;src:url(schibsted-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-weight:800;font-style:normal;font-display:swap;src:url(schibsted-grotesk-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-weight:900;font-style:normal;font-display:swap;src:url(schibsted-grotesk-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-style:normal;font-display:swap;src:url(big-shoulders-display-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-style:normal;font-display:swap;src:url(big-shoulders-display-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-style:normal;font-display:swap;src:url(jetbrains-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:600;font-style:normal;font-display:swap;src:url(jetbrains-mono-latin-600-normal.woff2) format("woff2")}
+</style>
+<title>Tesla interview drop</title>
+<meta name="claude:search" content="A phone-style study feed for a software engineering interview: full-screen text cards you swipe up between topics and sideways within a topic. Cards include quizzes with a confidence tap, myth-or-fact, Quran source cards, concept steppers and recall slips. It tracks time on each card and shows an activity summary at the end, like a short-form video feed made of designed text cards.">
+
+<style>
+/* VOICE: a feed that feels like flipping printed cards, each genre its own paper
+   IDEA: a deck of field cards; every topic a different stock and ink
+   PICTURE: the card itself, full screen; maps of flow and stamps as drawn parts
+   COLOUR and TYPE: per-genre grounds that reach the edges; Schibsted Grotesk, Amiri for Arabic, Big Shoulders for history
+   LAYOUT: one phone column, vertical snap between runs, horizontal snap inside a run */
+:root{color-scheme:dark;--app:#0b0b0c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--app);overflow:hidden}
+body{font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;color:#eee}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{height:100dvh;display:flex;justify-content:center;align-items:center;gap:48px;padding:0}
+.note{max-width:300px;color:#b9b6ae;font-size:15px}
+.note h1{font-size:34px;line-height:1.05;margin:0 0 14px;color:#f3f0e8;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+.note p{margin:0 0 12px}
+.note kbd{font:12px "JetBrains Mono",monospace;border:1px solid #444;border-radius:4px;padding:1px 5px}
+.phone{position:relative;width:min(420px,100vw);height:min(900px,100dvh);overflow:hidden;border-radius:28px;background:#000}
+@media(max-width:820px){.note{display:none}.phone{width:100vw;height:100dvh;border-radius:0}}
+.feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar,.run::-webkit-scrollbar{display:none}
+.runbox{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative}
+.run{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.dots{mix-blend-mode:difference;position:absolute;left:0;right:0;bottom:112px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.dots i{width:6px;height:6px;border-radius:3px;background:var(--dot,#fff);opacity:.35;transition:all .2s}
+.dots i.on{opacity:1;width:16px}
+</style>
+<div class="wrap">
+  <aside class="note">
+    <h1>Tesla interview drop</h1>
+    <p>108 cards in 20 topics, mostly systems and language knowledge: OS, concurrency, Python and Go, networking, cloud and Kubernetes, deploys and observability, databases, distributed systems, Kafka, frontend, plus your stories and Tesla context.</p><p>Swipe sideways to go deeper in a topic, up to move to the next one. Code outputs were run in a container.</p>
+    <p>Double-tap to like, bookmark what you want to revisit. The last card shows your time on each card and your confident misses.</p>
+    <p>On a computer: <kbd>↑</kbd> <kbd>↓</kbd> between topics, <kbd>←</kbd> <kbd>→</kbd> inside one.</p>
+  </aside>
+  <main class="phone" aria-label="Card feed">
+    <div class="feed" id="feed"></div>
+    <div class="sheet" id="sheet" aria-hidden="true">
+      <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+        <div class="grab"></div>
+        <h2 id="sh-t"></h2>
+        <div id="sh-b"></div>
+        <div class="sh-acts">
+          <a id="sh-claude" class="sh-btn" href="#" target="_blank" rel="noopener">Ask Claude about this</a>
+          <a id="sh-gpt" class="sh-btn alt" href="#" target="_blank" rel="noopener">Ask ChatGPT</a>
+        </div>
+        <button class="sh-close" id="sh-x">Back to the card</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<style>
+.card{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none}
+.t-night{--bg:#0f1f1a;--ink:#eae3cf;--mute:#a9a592;--acc:#c9a45c;--accInk:#0f1f1a;--line:#2a403a;--soft:#16302a}
+.t-lapis{--bg:#142a5c;--ink:#f2efe6;--mute:#b5bed6;--acc:#f2b84b;--accInk:#142a5c;--line:#34508f;--soft:#1b3570}
+.t-poster{--bg:#f1f1ec;--ink:#141414;--mute:#55554f;--acc:#ff5a24;--accInk:#141414;--line:#cfcfc7;--soft:#fff}
+.t-orange{--bg:#ff5a24;--ink:#141414;--mute:#3a1606;--acc:#141414;--accInk:#ff8a5e;--line:#141414;--soft:#ff7a4a}
+.t-news{--bg:#e7e5de;--ink:#1c1b19;--mute:#55534d;--acc:#b3231a;--accInk:#fff;--line:#bdb9ae;--soft:#efede7}
+.t-ink{--bg:#1b1a18;--ink:#edeae3;--mute:#a39f96;--acc:#f06a5e;--accInk:#1b1a18;--line:#4a4640;--soft:#26241f}
+.t-pad{--bg:#e9efe6;--ink:#17251d;--mute:#44544a;--acc:#17251d;--accInk:#ffe14d;--line:#17251d;--soft:#f6f9f4;background-image:linear-gradient(#d5dfd2 1px,transparent 1px),linear-gradient(90deg,#d5dfd2 1px,transparent 1px);background-size:18px 18px}
+.t-violet{--bg:#18142b;--ink:#eeeaf7;--mute:#a49dba;--acc:#c4b5ff;--accInk:#18142b;--line:#3d3660;--soft:#231e3b}
+.top{padding:max(22px,calc(env(safe-area-inset-top) + 10px)) 22px 0;display:flex;flex-direction:column;gap:10px}
+.meta{display:flex;justify-content:space-between;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em}
+.meta .g{color:var(--acc)}.t-orange .meta .g,.t-pad .meta .g{color:var(--ink)}
+.meta .n{color:var(--mute)}
+.bar{height:3px;border-radius:2px;background:var(--line);opacity:.9;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--acc)}
+.t-pad .bar b{background:var(--ink)}.t-orange .bar{background:#ff9168}
+.main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:12px 24px 8px;overflow:hidden}
+.foot{padding:26px 22px max(22px,calc(env(safe-area-inset-bottom) + 8px));display:flex;flex-direction:column;gap:10px}
+.touch{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+.acts{display:flex;gap:10px}
+.ib{width:50px;height:50px;border-radius:25px;border:1.5px solid var(--line);background:transparent;display:grid;place-items:center;flex:none}
+.ib.on{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.t-pad .ib{background:var(--soft)}.t-pad .ib.on{background:var(--ink);color:#ffe14d}
+.deep{flex:1;height:50px;border-radius:25px;border:none;background:var(--acc);color:var(--accInk);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.t-poster .deep{background:#141414;color:#f1f1ec}.t-pad .deep{background:var(--ink);color:#ffe14d}
+.burst{position:absolute;left:50%;top:45%;width:96px;height:96px;margin:-48px;pointer-events:none;opacity:0;color:var(--acc)}
+.burst.go{animation:burst .7s ease-out}
+@keyframes burst{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+</style>
+
+<style>
+.k{font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+.hook{margin:0;font-size:15px;line-height:1.45;color:var(--mute);text-wrap:pretty}
+h2.q{margin:0;font-size:29px;line-height:1.06;font-weight:900;letter-spacing:-.03em;text-wrap:balance}
+h2.q.xl{font-size:36px}
+h2.q.sm{font-size:24px}
+.t-news h2.q,.t-ink h2.q{font-family:"Big Shoulders Display",sans-serif;text-transform:uppercase;font-size:44px;line-height:.9;letter-spacing:0}
+.ar{margin:0;font-family:Amiri,serif;font-size:30px;line-height:1.85;direction:rtl;text-align:right;color:var(--ink)}
+.tr{margin:0;font-size:19px;line-height:1.35;font-weight:600;text-wrap:pretty}
+.ref{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--mute)}
+.ref b{color:var(--ink);font-size:14px}
+.p{margin:0;font-size:16px;line-height:1.5;text-wrap:pretty}
+.mark{background:var(--acc);color:var(--accInk);padding:0 4px;border-radius:2px}
+.t-pad .mark{background:#ffe14d;color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg button{height:44px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;font-weight:600;font-size:15px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:left;font-weight:600;font-size:15px;transition:opacity .2s}
+.opt .l{font:12px "JetBrains Mono",monospace;width:16px;flex:none}
+.opt .m{margin-left:auto;font:11px "JetBrains Mono",monospace}
+.locked .opt{opacity:.5}
+.opt.right{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt.wrong{border-color:#e0462a;background:#ffe2d6;color:#8a2a08}
+.verdict{display:none;flex-direction:column;gap:6px;animation:rise .35s ease-out both}
+.answered .verdict{display:flex}
+.verdict b{font-size:18px;font-weight:800}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mf button{height:64px;border-radius:14px;border:2.5px solid var(--ink);background:transparent;font-weight:900;font-size:24px;letter-spacing:-.01em}
+.mf button.right{background:var(--ink);color:var(--bg)}
+.mf button.wrong{opacity:.4;text-decoration:line-through}
+.stamp{align-self:flex-start;border:4px solid var(--ink);border-radius:10px;padding:2px 16px 4px;font-size:54px;font-weight:900;line-height:1;transform:rotate(-7deg);display:none}
+.answered .stamp{display:block;animation:stamp .45s cubic-bezier(.3,.7,.2,1) both}
+@keyframes stamp{0%{opacity:0;transform:rotate(-7deg) scale(1.6)}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
+.box{background:var(--ink);color:var(--bg);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.box .p{font-size:15px}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;align-items:center;gap:10px;animation:rise .3s ease-out both}
+.step .n{width:20px;font:11px "JetBrains Mono",monospace;color:var(--mute);text-align:right;flex:none}
+.step .s{flex:1;display:flex;justify-content:space-between;gap:8px;border:1.5px solid var(--line);border-radius:8px;padding:7px 12px;background:var(--soft);font:600 13px "JetBrains Mono",monospace}
+.step .s i{font-style:normal;font-weight:400;font-size:11px;color:var(--mute);text-align:right}
+.step .s.hot{background:#ffe14d;color:#17251d}.step .s.hot i,.step .s.bad i{color:inherit;opacity:.8}.step .s.bad{background:#ffd3c2;color:#5a1a06}
+.t-violet .step .s.hot,.t-ink .step .s.hot,.t-night .step .s.hot,.t-lapis .step .s.hot{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.big{display:flex;align-items:baseline;gap:10px;border-top:1.5px dashed var(--line);padding-top:12px}
+.big b{flex:none;font-size:46px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.big span{font-size:14px;line-height:1.35;color:var(--mute)}
+.slip{align-self:flex-start;max-width:310px;background:#f3f1ea;color:#1e1a2e;border-radius:3px;padding:12px 15px 14px;transform:rotate(-2.5deg);box-shadow:0 9px 0 -4px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:6px}
+.slip .h{display:flex;justify-content:space-between;font:10px "JetBrains Mono",monospace;color:#5e5872}
+.slip p{margin:0;font:14px/1.5 "JetBrains Mono",monospace}
+.slip p::after{content:"";display:inline-block;width:8px;height:14px;background:#1e1a2e;vertical-align:-2px;margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.stat b{display:block;font-size:84px;font-weight:900;line-height:.9;letter-spacing:-.05em;color:var(--acc)}
+.stat b small{font-size:34px;letter-spacing:-.02em}
+.rows{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.rows div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rows div span:last-child{font:600 13px "JetBrains Mono",monospace;white-space:nowrap}
+.reveal{border:1.5px dashed var(--line);border-radius:14px;min-height:72px;background:transparent;font-size:15px;color:var(--ink)}
+.hid{display:none}
+.code{margin:0;background:#0f1113;color:#e9e7df;border-radius:12px;padding:12px 14px;font:12.5px/1.55 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto;scrollbar-width:none}
+.out{display:flex;gap:8px;align-items:baseline;font:600 12.5px/1.45 "JetBrains Mono",monospace}
+.out span{color:var(--acc)}.t-pad .out span,.t-poster .out span{color:#c2380b}
+.out code{font:inherit;overflow-wrap:anywhere}
+
+</style>
+
+<style>
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+.sheet.open{opacity:1;pointer-events:auto}
+.sheet-in{width:100%;max-height:78%;overflow-y:auto;background:#f6f4ee;color:#1a1a1a;border-radius:22px 22px 0 0;padding:12px 22px 24px;transform:translateY(30px);transition:transform .3s}
+.sheet.open .sheet-in{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#c9c6bd;margin:0 auto 16px}
+.sheet h2{margin:0 0 10px;font-size:24px;line-height:1.1;font-weight:900;letter-spacing:-.02em}
+#sh-b p{margin:0 0 12px;font-size:16px;line-height:1.55}
+.sh-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.sh-btn{height:48px;border-radius:24px;background:#1a1a1a;color:#f6f4ee;text-decoration:none;display:grid;place-items:center;font-weight:600;font-size:14px}
+.sh-btn.alt{background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a}
+.sh-close{width:100%;height:46px;margin-top:10px;border:none;background:transparent;color:#55534d;font-size:14px}
+.end{--bg:#0f1f1a;--ink:#eae3cf;--mute:#a9a592;--acc:#c9a45c;--line:#2a403a;--accInk:#0f1f1a;--soft:#16302a}
+.end .main{justify-content:flex-start;padding-top:22px;overflow-y:auto}
+.end h2{margin:0;font-size:46px;line-height:.95;font-weight:900;letter-spacing:-.04em}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tri b{display:block;font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.tri span{font-size:12px;color:var(--mute)}
+.dw{display:flex;flex-direction:column;gap:7px}
+.dw div{display:grid;grid-template-columns:minmax(0,1fr) 80px 44px;gap:8px;align-items:center;font-size:13px}
+.dw div span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dw i{display:block;height:8px;border-radius:4px;background:var(--acc)}
+.dw em{font:11px "JetBrains Mono",monospace;font-style:normal;color:var(--mute);text-align:right}
+.lrn{margin:0;font-size:14px;line-height:1.5;color:#cfc8b2}
+.reset{height:46px;border-radius:23px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:600;margin-top:4px}
+.sample{font:11px "JetBrains Mono",monospace;color:var(--mute)}
+</style>
+
+<script>
+{
+const CARDS = [
+ {
+  "run": "Interview",
+  "theme": "ink",
+  "type": "blurb",
+  "genre": "THE INTERVIEW",
+  "sec": 25,
+  "touch": "Confirmation email · Dec 10",
+  "q": "Jan 12, 1:00 PM Toronto. 45 minutes. Coding.",
+  "body": "Microsoft Teams with Anup Sankarraman, Sr Software Engineer. The recruiter calls it a <b>technical coding interview</b>. Join five minutes early, camera on, pencil and paper nearby.",
+  "deepT": "Times to keep straight",
+  "deep": [
+   "10:00–10:45 AM PST, 12:00–12:45 PM in Austin, 1:00–1:45 PM in Toronto. Use the live Teams link in the confirmation email; the schedule is subject to change.",
+   "Scheduling or access problems go to the coordinator. Team or process questions go to the recruiter."
+  ]
+ },
+ {
+  "run": "Interview",
+  "theme": "news",
+  "type": "blurb",
+  "genre": "THE ROLE",
+  "sec": 35,
+  "touch": "Job listing 291830",
+  "q": "Robotaxi Software, Austin, summer 2027.",
+  "body": "Full-stack apps for market launches and fleet operations: fleet planning, vehicle readiness, rider support and real-time response. Stack: <b>Go and Python APIs</b>, event-driven systems with <b>Kafka</b>, <b>React and TypeScript</b>.",
+  "deepT": "What else the listing says",
+  "deep": [
+   "On-site, about 12 weeks minimum from around May 2027, 40 hours a week, with a mentor.",
+   "It also mentions LLM and automation features, tests, code review, CI/CD, monitoring and reliability. Expect questions that touch production habits, not just algorithms."
+  ]
+ },
+ {
+  "run": "Interview",
+  "theme": "orange",
+  "type": "myth",
+  "genre": "MYTH OR FACT · RULES",
+  "sec": 25,
+  "touch": "Recruiter instructions · Dec 10",
+  "q": "An AI notetaker on the call is fine, as long as it doesn’t answer for you.",
+  "ans": "Myth",
+  "expl": "Tesla prohibits AI tools during the interview, including AI transcription, notetaking and recording. The recruiter says it can disqualify you and affect future applications. Close every assistant before you join.",
+  "deepT": "What Tesla does ask for",
+  "deep": [
+   "Camera on. Be ready to discuss education, internships, personal projects and your own contributions, and to explain a problem you solved from first principles."
+  ]
+ },
+ {
+  "run": "Interview",
+  "theme": "lapis",
+  "type": "quiz",
+  "genre": "TESLA · TERMS",
+  "sec": 30,
+  "touch": "Tesla support + Q3 2026 update",
+  "q": "Which one is the vehicle?",
+  "opts": [
+   "FSD (Supervised)",
+   "Robotaxi",
+   "Cybercab",
+   "Autopilot"
+  ],
+  "ans": 2,
+  "expl": "FSD (Supervised) is driver assistance that needs active supervision. Robotaxi is the ride service. Cybercab is the vehicle named in the Q3 2026 update. Don’t use them interchangeably.",
+  "deepT": "Why precision here matters",
+  "deep": [
+   "Mixing up the service, the vehicle and a supervised driver-assist product is an easy way to sound like you read headlines instead of sources."
+  ]
+ },
+ {
+  "run": "Loop",
+  "theme": "pad",
+  "type": "flow",
+  "genre": "CODING · THE LOOP",
+  "sec": 35,
+  "touch": "Playbook ch. 08",
+  "q": "The solving loop, every problem.",
+  "steps": [
+   [
+    "Clarify the contract",
+    "size, dupes, ties",
+    ""
+   ],
+   [
+    "Walk one example",
+    "by hand",
+    ""
+   ],
+   [
+    "Baseline",
+    "correct first",
+    ""
+   ],
+   [
+    "State the invariant",
+    "what stays true",
+    "hot"
+   ],
+   [
+    "Code",
+    "narrate as you go",
+    ""
+   ],
+   [
+    "Test edges",
+    "empty, boundary, dupes",
+    ""
+   ],
+   [
+    "Complexity",
+    "time and space",
+    ""
+   ]
+  ],
+  "foot": "Stuck? Say what you know, solve a smaller version, keep him involved.",
+  "deepT": "A 30-minute rhythm",
+  "deep": [
+   "0–4 min clarify and examples, 4–8 approach, 8–23 code, 23–28 tests, 28–30 complexity. A rehearsal structure, not Tesla’s schedule."
+  ]
+ },
+ {
+  "run": "Loop",
+  "theme": "night",
+  "type": "blurb",
+  "genre": "CODING · TERMS",
+  "sec": 30,
+  "touch": "Playbook ch. 08",
+  "q": "Invariant: the sentence that stays true.",
+  "body": "An <span class=\"mark\">invariant</span> is a fact your code keeps true after every step. In P1: “each map entry is the newest record seen so far.” Say it before you code. It explains why the code is right and makes bugs easy to spot.",
+  "deepT": "More examples",
+  "deep": [
+   "Sliding window: “the queue holds exactly the events inside the current window.” BFS: “every node in parents was reached by a shortest path.” Binary search: “if the target exists, it is between lo and hi.”"
+  ]
+ },
+ {
+  "run": "Loop",
+  "theme": "ink",
+  "type": "stat",
+  "genre": "COMPLEXITY",
+  "sec": 30,
+  "touch": "Playbook ch. 08",
+  "q": "Costs to know cold",
+  "big": "O(1)",
+  "unit": "avg lookup",
+  "rows": [
+   [
+    "dict / set lookup",
+    "O(1) avg"
+   ],
+   [
+    "sort",
+    "O(n log n)"
+   ],
+   [
+    "heap push / pop",
+    "O(log n)"
+   ],
+   [
+    "binary search",
+    "O(log n)"
+   ],
+   [
+    "BFS / DFS",
+    "O(V + E)"
+   ]
+  ],
+  "foot": "End every answer with time and space.",
+  "deepT": "Space counts too",
+  "deep": [
+   "A visited set is O(V) space. Recursion depth is space too: deep DFS in Python can hit the recursion limit, so mention an iterative version."
+  ]
+ },
+ {
+  "run": "OS",
+  "theme": "news",
+  "type": "blurb",
+  "genre": "OS · PROCESSES",
+  "sec": 35,
+  "touch": "OS fundamentals",
+  "q": "Process vs thread.",
+  "body": "A <b>process</b> has its own address space, open files and resources. <b>Threads</b> live inside a process and share its memory; each has only its own stack and registers. Threads are cheaper to create and switch, but shared memory means races.",
+  "deepT": "In your stack",
+  "deep": [
+   "A Python worker process with several threads shares one heap. Two Kubernetes pods never share memory; they talk over the network."
+  ]
+ },
+ {
+  "run": "OS",
+  "theme": "pad",
+  "type": "concept",
+  "genre": "OS · VIRTUAL MEMORY",
+  "sec": 55,
+  "touch": "Your OS course, revisited",
+  "q": "Every address is a translation.",
+  "body": "Programs use virtual addresses. The MMU maps them to physical frames, page by page.",
+  "modes": [
+   {
+    "label": "NORMAL",
+    "steps": [
+     [
+      "virtual address",
+      "page + offset",
+      ""
+     ],
+     [
+      "TLB lookup",
+      "hit",
+      "hot"
+     ],
+     [
+      "physical frame",
+      "RAM",
+      ""
+     ],
+     [
+      "read the byte",
+      "done",
+      ""
+     ]
+    ],
+    "big": "1",
+    "note": "memory access when the TLB already has the translation."
+   },
+   {
+    "label": "PAGE FAULT",
+    "steps": [
+     [
+      "virtual address",
+      "page + offset",
+      ""
+     ],
+     [
+      "page not present",
+      "trap to kernel",
+      "bad"
+     ],
+     [
+      "kernel loads page",
+      "disk or zero page",
+      ""
+     ],
+     [
+      "retry the access",
+      "succeeds",
+      ""
+     ]
+    ],
+    "big": "μs+",
+    "note": "per fault, far more if it goes to disk. Invalid addresses get SIGSEGV instead."
+   }
+  ],
+  "deepT": "Why it exists",
+  "deep": [
+   "Isolation (one process can’t read another’s memory), the illusion of a large contiguous space, lazy loading, and sharing pages between processes."
+  ]
+ },
+ {
+  "run": "OS",
+  "theme": "orange",
+  "type": "myth",
+  "genre": "MYTH OR FACT · OS",
+  "sec": 30,
+  "touch": "OS fundamentals",
+  "q": "fork() copies all of the parent’s memory right away.",
+  "ans": "Myth",
+  "expl": "Modern kernels use copy-on-write. Parent and child share pages read-only, and a page is copied only when one of them writes to it. That is why fork followed by exec is cheap.",
+  "deepT": "Where else copy-on-write appears",
+  "deep": [
+   "Container image layers, ZFS and Btrfs snapshots, and immutable data structures all use the same idea: share until someone changes it."
+  ]
+ },
+ {
+  "run": "OS",
+  "theme": "ink",
+  "type": "blurb",
+  "genre": "OS · PROCESS LIFECYCLE",
+  "sec": 35,
+  "touch": "Your system() chat · Oct 2026",
+  "q": "fork, exec, wait, and the zombies.",
+  "body": "<b>fork</b> duplicates the process. <b>execve</b> replaces the program but keeps the PID and open file descriptors. <b>wait</b> collects the exit status. A <b>zombie</b> has exited but not been waited on; an <b>orphan</b> lost its parent and gets adopted by PID 1.",
+  "deepT": "Containers and PID 1",
+  "deep": [
+   "In a container your app is often PID 1, so it must reap children and handle signals itself, or use a tiny init like tini."
+  ]
+ },
+ {
+  "run": "OS",
+  "theme": "lapis",
+  "type": "quiz",
+  "genre": "OS · FILES",
+  "sec": 30,
+  "touch": "OS fundamentals",
+  "q": "What is a file descriptor?",
+  "opts": [
+   "A file’s path",
+   "A small integer pointing into the process’s open-file table",
+   "An inode number",
+   "A pointer to the file’s bytes"
+  ],
+  "ans": 1,
+  "expl": "0, 1 and 2 are stdin, stdout and stderr. Sockets and pipes are file descriptors too. A service that leaks connections eventually fails with “too many open files”.",
+  "deepT": "Limits",
+  "deep": [
+   "ulimit -n caps open descriptors per process. High-traffic servers raise it, because every client connection uses one."
+  ]
+ },
+ {
+  "run": "OS",
+  "theme": "violet",
+  "type": "blurb",
+  "genre": "OS · SYSCALLS",
+  "sec": 30,
+  "touch": "OS fundamentals",
+  "q": "Crossing into the kernel isn’t free.",
+  "body": "read, write, open and mmap are <span class=\"mark\">system calls</span>: the CPU switches from user mode to kernel mode and back. That costs far more than a function call, which is why buffered I/O and batching help so much.",
+  "deepT": "Where you see it",
+  "deep": [
+   "Writing logs one byte at a time, or one row per INSERT, is slow for the same reason: one expensive trip per tiny unit of work."
+  ]
+ },
+ {
+  "run": "OS",
+  "theme": "night",
+  "type": "blurb",
+  "genre": "OS · SIGNALS",
+  "sec": 35,
+  "touch": "OS + Kubernetes",
+  "q": "SIGTERM asks. SIGKILL doesn’t.",
+  "body": "<b>SIGTERM</b> can be caught, so a service can finish in-flight work and close cleanly. <b>SIGKILL</b> can’t be caught or ignored. Kubernetes sends SIGTERM, waits the grace period (30 seconds by default), then SIGKILL.",
+  "deepT": "Graceful shutdown checklist",
+  "deep": [
+   "Stop accepting new work, fail readiness, finish or hand back in-flight jobs, commit Kafka offsets, close DB connections, then exit."
+  ]
+ },
+ {
+  "run": "OS",
+  "theme": "poster",
+  "type": "blurb",
+  "genre": "OS · I/O MODELS",
+  "sec": 35,
+  "touch": "OS fundamentals",
+  "q": "How one thread serves 10,000 connections.",
+  "body": "Blocking I/O needs a thread per waiting connection. With non-blocking sockets and <b>epoll</b>, the kernel reports which sockets are ready, so a few threads handle thousands. Go’s runtime and Node’s event loop are built on this.",
+  "deepT": "Why Go feels blocking",
+  "deep": [
+   "Your goroutine looks like it blocks on a read, but the runtime parks it and uses epoll underneath, so the OS thread keeps doing other work."
+  ]
+ },
+ {
+  "run": "Concurrency",
+  "theme": "pad",
+  "type": "blurb",
+  "genre": "CONCURRENCY · TERMS",
+  "sec": 30,
+  "touch": "Concurrency fundamentals",
+  "q": "Race condition vs data race.",
+  "body": "A <b>data race</b>: two threads touch the same memory, one writes, no synchronization. A <b>race condition</b>: the result depends on timing, even with correct locking. Your Shopify bug was a race condition between transactions, with no data race in sight.",
+  "deepT": "Detection",
+  "deep": [
+   "Go’s -race flag finds data races. Race conditions need reasoning about invariants and tests that force overlap."
+  ]
+ },
+ {
+  "run": "Concurrency",
+  "theme": "lapis",
+  "type": "quiz",
+  "genre": "CONCURRENCY · DEADLOCK",
+  "sec": 30,
+  "touch": "Concurrency fundamentals",
+  "q": "Which is NOT one of the four conditions for deadlock?",
+  "opts": [
+   "Mutual exclusion",
+   "Circular wait",
+   "Starvation",
+   "Hold and wait"
+  ],
+  "ans": 2,
+  "expl": "The four are mutual exclusion, hold and wait, no preemption, and circular wait. Break any one; lock ordering breaks circular wait.",
+  "deepT": "Starvation vs deadlock",
+  "deep": [
+   "Starvation: one thread never gets its turn while others progress. Deadlock: nobody progresses."
+  ]
+ },
+ {
+  "run": "Concurrency",
+  "theme": "ink",
+  "type": "blurb",
+  "genre": "CONCURRENCY · PRIMITIVES",
+  "sec": 30,
+  "touch": "Concurrency fundamentals",
+  "q": "Mutex vs semaphore.",
+  "body": "A <b>mutex</b> lets one holder in at a time. A <b>semaphore</b> is a counter that lets N in. Use a semaphore to cap concurrent calls to a fragile upstream, like your concurrency cap on LLM calls at Tesla.",
+  "deepT": "In Go",
+  "deep": [
+   "A buffered channel of size N works as a semaphore: send to acquire, receive to release. golang.org/x/sync/semaphore gives a weighted version."
+  ]
+ },
+ {
+  "run": "Concurrency",
+  "theme": "violet",
+  "type": "blurb",
+  "genre": "CONCURRENCY · ATOMICS",
+  "sec": 30,
+  "touch": "Concurrency fundamentals",
+  "q": "Compare-and-swap: update only if unchanged.",
+  "body": "<span class=\"mark\">CAS</span> writes a new value only if the current value still equals what you read. If someone else changed it, you retry. Optimistic locking in databases is the same idea: UPDATE … WHERE version = 7.",
+  "deepT": "Optimistic vs pessimistic",
+  "deep": [
+   "Pessimistic: lock first, then work (SELECT … FOR UPDATE). Optimistic: work, then commit only if nothing changed. Optimistic wins when conflicts are rare."
+  ]
+ },
+ {
+  "run": "Concurrency",
+  "theme": "news",
+  "type": "blurb",
+  "genre": "CONCURRENCY · TERMS",
+  "sec": 25,
+  "touch": "Rob Pike’s framing",
+  "q": "Concurrency is not parallelism.",
+  "body": "<b>Concurrency</b> is structuring a program as many tasks in progress at once. <b>Parallelism</b> is actually running them at the same instant on several cores. A single core can be concurrent but not parallel.",
+  "deepT": "Why it matters",
+  "deep": [
+   "Python asyncio is concurrent on one core. Go with GOMAXPROCS above 1 can be both."
+  ]
+ },
+ {
+  "run": "Python",
+  "theme": "pad",
+  "type": "code",
+  "genre": "PYTHON · PITFALLS",
+  "sec": 40,
+  "touch": "Playbook ch. 08 · timed in a container",
+  "q": "list.pop(0) is O(n).",
+  "body": "Every pop shifts the whole list left. Use a deque for queues.",
+  "modes": [
+   {
+    "label": "list",
+    "code": "q = list(range(100_000))\nfor _ in range(50_000):\n    q.pop(0)",
+    "out": "0.591 s"
+   },
+   {
+    "label": "deque",
+    "code": "from collections import deque\nq = deque(range(100_000))\nfor _ in range(50_000):\n    q.popleft()",
+    "out": "0.002 s"
+   }
+  ],
+  "deepT": "Where this bites",
+  "deep": [
+   "BFS with a list as the queue silently becomes O(V²). Same for any sliding window that pops from the front."
+  ]
+ },
+ {
+  "run": "Python",
+  "theme": "violet",
+  "type": "code",
+  "genre": "PYTHON · PITFALLS",
+  "sec": 40,
+  "touch": "Playbook ch. 08 · run in a container",
+  "q": "[[0]*3]*3 is one row, three times.",
+  "body": "The outer * copies references to the same inner list.",
+  "modes": [
+   {
+    "label": "alias bug",
+    "code": "grid = [[0]*3]*3\ngrid[0][0] = 1\nprint(grid)",
+    "out": "[[1, 0, 0], [1, 0, 0], [1, 0, 0]]"
+   },
+   {
+    "label": "fixed",
+    "code": "grid = [[0]*3 for _ in range(3)]\ngrid[0][0] = 1\nprint(grid)",
+    "out": "[[1, 0, 0], [0, 0, 0], [0, 0, 0]]"
+   }
+  ],
+  "deepT": "Same family of bug",
+  "deep": [
+   "Default arguments like def f(seen=[]) share one list across calls. Use None and create the list inside."
+  ]
+ },
+ {
+  "run": "Python",
+  "theme": "night",
+  "type": "blurb",
+  "genre": "PYTHON · GIL",
+  "sec": 35,
+  "touch": "Python internals",
+  "q": "The GIL: one thread runs Python at a time.",
+  "body": "In standard CPython, the Global Interpreter Lock lets only one thread execute Python bytecode at once. Threads still help for I/O-bound work, since waiting releases the lock. For CPU-bound work, use processes.",
+  "deepT": "Changing",
+  "deep": [
+   "Python 3.13 added an optional experimental free-threaded build without the GIL. Most production code still runs with it."
+  ]
+ },
+ {
+  "run": "Python",
+  "theme": "poster",
+  "type": "blurb",
+  "genre": "PYTHON · ASYNCIO",
+  "sec": 35,
+  "touch": "Your FastAPI work",
+  "q": "One blocking call freezes the event loop.",
+  "body": "asyncio runs everything on one thread, switching only at await. A time.sleep or a synchronous HTTP call inside an async function blocks every other request. In FastAPI, async def endpoints run on the loop; plain def endpoints run in a threadpool.",
+  "deepT": "Fixes",
+  "deep": [
+   "Use async libraries, or push blocking work to a thread with asyncio.to_thread or run_in_executor."
+  ]
+ },
+ {
+  "run": "Go",
+  "theme": "pad",
+  "type": "code",
+  "genre": "GO · MAPS",
+  "sec": 30,
+  "touch": "Run with go run",
+  "q": "Map lookup has a second value.",
+  "body": "A missing key returns the zero value. ok tells absent from zero.",
+  "modes": [
+   {
+    "label": "Go",
+    "code": "m := map[string]int{\"a\": 1}\nv, ok := m[\"b\"]\nfmt.Println(v, ok)",
+    "out": "0 false"
+   }
+  ],
+  "deepT": "Nil maps",
+  "deep": [
+   "Reading from a nil map returns the zero value. Writing to a nil map panics. Always make() before writing."
+  ]
+ },
+ {
+  "run": "Go",
+  "theme": "poster",
+  "type": "quiz",
+  "genre": "GO · SLICES",
+  "sec": 30,
+  "touch": "Run with go run",
+  "q": "var s []int; s = append(s, 1). What happens?",
+  "opts": [
+   "Panic: nil slice",
+   "s is [1]",
+   "Compile error",
+   "s stays nil"
+  ],
+  "ans": 1,
+  "expl": "Appending to a nil slice allocates and works. The trap is maps: writing to a nil map panics.",
+  "deepT": "Slices share arrays",
+  "deep": [
+   "Two slices of the same array see each other’s writes. append may or may not copy depending on capacity, which causes surprising aliasing."
+  ]
+ },
+ {
+  "run": "Go",
+  "theme": "lapis",
+  "type": "quiz",
+  "genre": "GO · CHANNELS",
+  "sec": 30,
+  "touch": "Run with go run",
+  "q": "What happens when you send on a closed channel?",
+  "opts": [
+   "Blocks forever",
+   "Returns false",
+   "Panics",
+   "Silently dropped"
+  ],
+  "ans": 2,
+  "expl": "Sending panics. Receiving from a closed channel returns the zero value with ok = false. Only the sender should close a channel.",
+  "deepT": "Stopping workers",
+  "deep": [
+   "Close the jobs channel to tell workers there is no more work, or cancel a context. Make sure a producer can’t block forever after consumers stop."
+  ]
+ },
+ {
+  "run": "Go",
+  "theme": "orange",
+  "type": "myth",
+  "genre": "MYTH OR FACT · GO",
+  "sec": 25,
+  "touch": "Effective Go",
+  "q": "Goroutines make concurrent code safe.",
+  "ans": "Myth",
+  "expl": "Goroutines give you concurrency, not safety. Shared state needs a mutex or a single owning goroutine. Run tests with -race.",
+  "deepT": "Share by communicating",
+  "deep": [
+   "The Go idiom: instead of sharing memory and locking it, pass data over channels so only one goroutine owns it at a time."
+  ]
+ },
+ {
+  "run": "Go",
+  "theme": "ink",
+  "type": "blurb",
+  "genre": "GO · RUNTIME",
+  "sec": 35,
+  "touch": "Go internals",
+  "q": "Goroutines are cheap because they aren’t threads.",
+  "body": "The Go scheduler multiplexes many goroutines (G) onto a few OS threads (M) through processors (P), one per GOMAXPROCS. Goroutines start with a small stack, about 2 KB, that grows as needed.",
+  "deepT": "Cheap isn’t free",
+  "deep": [
+   "A million goroutines blocked on a slow database still hold memory and connections. Bound concurrency with worker pools or semaphores."
+  ]
+ },
+ {
+  "run": "Go",
+  "theme": "violet",
+  "type": "code",
+  "genre": "GO · CONTEXT",
+  "sec": 40,
+  "touch": "Run with go run",
+  "q": "context carries deadlines and cancellation.",
+  "body": "Pass ctx down every call. When it expires, everything listening on ctx.Done() stops.",
+  "modes": [
+   {
+    "label": "Go",
+    "code": "ctx, cancel := context.WithTimeout(bg, 50*time.Millisecond)\ndefer cancel()\nselect {\ncase <-ctx.Done():\n    fmt.Println(ctx.Err())\ncase v := <-slowResult:\n    fmt.Println(v)\n}",
+    "out": "context deadline exceeded"
+   }
+  ],
+  "deepT": "Rules of thumb",
+  "deep": [
+   "ctx is the first parameter, never stored in a struct. Always call cancel. Pass it into DB and HTTP calls so they abort too."
+  ]
+ },
+ {
+  "run": "Go",
+  "theme": "pad",
+  "type": "code",
+  "genre": "GO · ERRORS",
+  "sec": 35,
+  "touch": "Run with go run",
+  "q": "Wrap errors with %w, check with errors.Is.",
+  "body": "Errors are plain values. Wrapping adds context without losing the original.",
+  "modes": [
+   {
+    "label": "Go",
+    "code": "_, err := os.Open(\"/nope\")\nwrapped := fmt.Errorf(\"load config: %w\", err)\nfmt.Println(wrapped)\nfmt.Println(errors.Is(wrapped, os.ErrNotExist))",
+    "out": "load config: open /nope: no such file or directory\ntrue"
+   }
+  ],
+  "deepT": "errors.As",
+  "deep": [
+   "errors.As pulls out a specific error type from the chain, for example to read fields from a *PathError."
+  ]
+ },
+ {
+  "run": "Go",
+  "theme": "poster",
+  "type": "quiz",
+  "genre": "GO · DEFER",
+  "sec": 25,
+  "touch": "Run with go run",
+  "q": "for i := 1; i <= 3; i++ { defer fmt.Print(i, \" \") } prints?",
+  "opts": [
+   "1 2 3",
+   "3 2 1",
+   "3 3 3",
+   "Nothing"
+  ],
+  "ans": 1,
+  "expl": "Deferred calls run in last-in, first-out order when the function returns. Arguments are evaluated when defer runs, so each call keeps its own i.",
+  "deepT": "Typical uses",
+  "deep": [
+   "defer rows.Close(), defer mu.Unlock(), defer cancel(). Cleanup sits right next to the acquire."
+  ]
+ },
+ {
+  "run": "Go",
+  "theme": "news",
+  "type": "blurb",
+  "genre": "GO · INTERFACES",
+  "sec": 30,
+  "touch": "Effective Go",
+  "q": "Interfaces are satisfied implicitly.",
+  "body": "A type implements an interface just by having its methods; there is no “implements” keyword. Keep interfaces small and define them where they are used, like io.Reader with one method.",
+  "deepT": "Testing payoff",
+  "deep": [
+   "Accept an interface such as VehicleStore in your handler, and tests can pass a fake without touching the real database."
+  ]
+ },
+ {
+  "run": "Go",
+  "theme": "lapis",
+  "type": "quiz",
+  "genre": "GO · CHANNELS",
+  "sec": 25,
+  "touch": "Go spec",
+  "q": "When does a send on an unbuffered channel complete?",
+  "opts": [
+   "Immediately",
+   "When a receiver takes it",
+   "When the buffer has room",
+   "Never"
+  ],
+  "ans": 1,
+  "expl": "An unbuffered send waits until a receiver is ready, so it doubles as a synchronization point. A buffered channel only blocks when full.",
+  "deepT": "Choosing",
+  "deep": [
+   "Unbuffered for handoffs and signals. Buffered to absorb bursts or act as a semaphore."
+  ]
+ },
+ {
+  "run": "Networking",
+  "theme": "news",
+  "type": "blurb",
+  "genre": "NETWORKING · TRANSPORT",
+  "sec": 30,
+  "touch": "Networking fundamentals",
+  "q": "TCP vs UDP.",
+  "body": "<b>TCP</b>: connection, ordered, retransmits lost data, flow and congestion control. <b>UDP</b>: individual datagrams, no ordering or retry, lower overhead. Use UDP when late data is useless, like live video, or when a protocol like QUIC rebuilds reliability on top.",
+  "deepT": "Head-of-line blocking",
+  "deep": [
+   "On TCP one lost packet stalls everything behind it. QUIC avoids that per stream."
+  ]
+ },
+ {
+  "run": "Networking",
+  "theme": "pad",
+  "type": "flow",
+  "genre": "NETWORKING · A REQUEST",
+  "sec": 40,
+  "touch": "Classic interview question",
+  "q": "What happens when you open a URL.",
+  "steps": [
+   [
+    "DNS lookup",
+    "name → IP",
+    ""
+   ],
+   [
+    "TCP handshake",
+    "SYN, SYN-ACK, ACK",
+    ""
+   ],
+   [
+    "TLS handshake",
+    "keys + certificate",
+    "hot"
+   ],
+   [
+    "HTTP request",
+    "method, path, headers",
+    ""
+   ],
+   [
+    "Load balancer → server",
+    "routing",
+    ""
+   ],
+   [
+    "Response, render",
+    "HTML, JS, data",
+    ""
+   ]
+  ],
+  "foot": "Each step has its own failure: DNS, timeouts, expired certs, 5xx.",
+  "deepT": "Keep-alive",
+  "deep": [
+   "Reusing a connection skips the TCP and TLS handshakes on later requests. Connection pools do this for service-to-service calls."
+  ]
+ },
+ {
+  "run": "Networking",
+  "theme": "lapis",
+  "type": "quiz",
+  "genre": "NETWORKING · HTTP",
+  "sec": 25,
+  "touch": "Networking fundamentals",
+  "q": "What does HTTP/3 run on?",
+  "opts": [
+   "TCP",
+   "QUIC over UDP",
+   "WebSockets",
+   "SCTP"
+  ],
+  "ans": 1,
+  "expl": "HTTP/2 added multiplexed streams over one TCP connection. HTTP/3 moves to QUIC on UDP, which avoids TCP head-of-line blocking and sets up faster.",
+  "deepT": "HTTP/1.1",
+  "deep": [
+   "One request at a time per connection, so browsers opened several connections in parallel."
+  ]
+ },
+ {
+  "run": "Networking",
+  "theme": "ink",
+  "type": "blurb",
+  "genre": "NETWORKING · RPC",
+  "sec": 30,
+  "touch": "Networking fundamentals",
+  "q": "gRPC vs REST.",
+  "body": "<b>gRPC</b> sends Protocol Buffers over HTTP/2: typed contracts, generated clients, streaming. Common between internal services, especially in Go. <b>REST with JSON</b> is easier to debug and works everywhere, so it suits browsers and public APIs.",
+  "deepT": "Schema evolution",
+  "deep": [
+   "Protobuf fields are numbered. Add new fields, never reuse old numbers, and old clients keep working."
+  ]
+ },
+ {
+  "run": "Networking",
+  "theme": "violet",
+  "type": "blurb",
+  "genre": "NETWORKING · REAL TIME",
+  "sec": 30,
+  "touch": "Fits a fleet dashboard",
+  "q": "Polling, SSE or WebSockets?",
+  "body": "<b>Polling</b>: simple, wasteful, delayed. <b>Server-Sent Events</b>: one-way server-to-client stream over plain HTTP, auto-reconnects. <b>WebSockets</b>: two-way, for chat-like interaction. A live status dashboard usually only needs SSE.",
+  "deepT": "Reconnect gaps",
+  "deep": [
+   "After a reconnect the client may have missed updates. Send a version or last-event id so it can catch up or refetch."
+  ]
+ },
+ {
+  "run": "Networking",
+  "theme": "poster",
+  "type": "quiz",
+  "genre": "NETWORKING · LOAD BALANCING",
+  "sec": 25,
+  "touch": "Networking fundamentals",
+  "q": "Which load balancer can route /api to one service and /app to another?",
+  "opts": [
+   "Layer 4 (TCP)",
+   "Layer 7 (HTTP)",
+   "DNS round robin",
+   "Any of them"
+  ],
+  "ans": 1,
+  "expl": "A layer 4 balancer only sees IPs and ports. A layer 7 balancer reads HTTP, so it can route by path, host or header, and terminate TLS.",
+  "deepT": "In Kubernetes",
+  "deep": [
+   "A Service is roughly layer 4. An Ingress controller is layer 7."
+  ]
+ },
+ {
+  "run": "Networking",
+  "theme": "night",
+  "type": "blurb",
+  "genre": "NETWORKING · TLS",
+  "sec": 30,
+  "touch": "Networking fundamentals",
+  "q": "TLS in two moves.",
+  "body": "First, the handshake: the server proves its identity with a certificate, and both sides agree on a shared key using asymmetric crypto. Then fast symmetric encryption for the data. <b>mTLS</b> makes the client present a certificate too, common between internal services.",
+  "deepT": "Classic outage",
+  "deep": [
+   "Expired certificates. Monitor expiry dates and automate renewal."
+  ]
+ },
+ {
+  "run": "Cloud",
+  "theme": "news",
+  "type": "blurb",
+  "genre": "CLOUD · CONTAINERS",
+  "sec": 35,
+  "touch": "Infra fundamentals",
+  "q": "Containers share the host kernel.",
+  "body": "A VM runs its own kernel on a hypervisor. A container is a normal process isolated by <b>namespaces</b> (what it can see) and limited by <b>cgroups</b> (how much CPU and memory it can use). Lighter and faster to start, but weaker isolation than a VM.",
+  "deepT": "Images",
+  "deep": [
+   "An image is a stack of read-only layers plus a thin writable layer. Changing one layer only rebuilds what sits on top of it."
+  ]
+ },
+ {
+  "run": "Cloud",
+  "theme": "pad",
+  "type": "blurb",
+  "genre": "KUBERNETES · OBJECTS",
+  "sec": 40,
+  "touch": "Your Kubernetes chat · Oct 2026",
+  "q": "The five Kubernetes objects you’ll mention.",
+  "body": "<b>Pod</b>: one or more containers sharing a network. <b>Deployment</b>: desired replica count and rolling updates. <b>Service</b>: a stable name and IP in front of changing pods. <b>Ingress</b>: HTTP routing in from outside. <b>ConfigMap / Secret</b>: configuration.",
+  "deepT": "Desired state",
+  "deep": [
+   "You declare what you want; controllers keep comparing it with what exists and fix the difference. That loop is the core idea of Kubernetes."
+  ]
+ },
+ {
+  "run": "Cloud",
+  "theme": "orange",
+  "type": "myth",
+  "genre": "MYTH OR FACT · KUBERNETES",
+  "sec": 30,
+  "touch": "Your Cohere prep · Oct 2026",
+  "q": "A failing readiness probe restarts the pod.",
+  "ans": "Myth",
+  "expl": "Failing liveness gets the container restarted. Failing readiness only removes the pod from the Service, so it stops getting traffic until it passes again.",
+  "deepT": "When to use which",
+  "deep": [
+   "Liveness: stuck beyond saving. Readiness: can’t take requests right now, for example during startup or when a dependency is down."
+  ]
+ },
+ {
+  "run": "Cloud",
+  "theme": "orange",
+  "type": "myth",
+  "genre": "MYTH OR FACT · KUBERNETES",
+  "sec": 30,
+  "touch": "Infra fundamentals",
+  "q": "A container over its memory limit gets slowed down.",
+  "ans": "Myth",
+  "expl": "CPU over the limit is throttled. Memory over the limit gets the container OOMKilled, because memory can’t be taken back gradually.",
+  "deepT": "Requests vs limits",
+  "deep": [
+   "Requests are what the scheduler reserves for placement. Limits are the hard ceiling at runtime."
+  ]
+ },
+ {
+  "run": "Cloud",
+  "theme": "ink",
+  "type": "flow",
+  "genre": "KUBERNETES · TRAFFIC",
+  "sec": 40,
+  "touch": "Your Kubernetes chat · Oct 2026",
+  "q": "Where the cloud load balancer sits.",
+  "steps": [
+   [
+    "DNS",
+    "name → IP",
+    ""
+   ],
+   [
+    "Cloud load balancer",
+    "run by the provider",
+    "hot"
+   ],
+   [
+    "Ingress controller",
+    "routes by host and path",
+    ""
+   ],
+   [
+    "Service",
+    "stable IP for pods",
+    ""
+   ],
+   [
+    "Pod",
+    "your code",
+    ""
+   ]
+  ],
+  "foot": "It sits in front of the cluster, not inside the Service.",
+  "deepT": "Who owns it",
+  "deep": [
+   "Create a Service of type LoadBalancer and Kubernetes asks the cloud provider to build one. The provider runs it; you only describe it in YAML."
+  ]
+ },
+ {
+  "run": "Cloud",
+  "theme": "lapis",
+  "type": "blurb",
+  "genre": "KUBERNETES · SCALING",
+  "sec": 35,
+  "touch": "Infra fundamentals",
+  "q": "Autoscale on the right signal.",
+  "body": "The Horizontal Pod Autoscaler adds replicas based on metrics, CPU by default. For queue consumers, CPU can stay low while lag grows, so scale on queue depth or lag instead. And remember: Kafka consumers beyond the partition count sit idle.",
+  "deepT": "Scaling lag",
+  "deep": [
+   "New pods take time to start and warm caches. Scale early, or keep headroom for spikes."
+  ]
+ },
+ {
+  "run": "Cloud",
+  "theme": "violet",
+  "type": "blurb",
+  "genre": "CLOUD · TOPOLOGY",
+  "sec": 30,
+  "touch": "Infra fundamentals",
+  "q": "Regions and availability zones.",
+  "body": "A <b>region</b> is a geographic area. An <b>availability zone</b> is an isolated set of datacenters inside it. Spread replicas across zones to survive one failing. Going multi-region is much harder, because the data has to be replicated too.",
+  "deepT": "Latency",
+  "deep": [
+   "Calls inside a zone take well under a millisecond; across regions, tens of milliseconds. Chatty services shouldn’t span regions."
+  ]
+ },
+ {
+  "run": "Cloud",
+  "theme": "poster",
+  "type": "blurb",
+  "genre": "CLOUD · STORAGE",
+  "sec": 30,
+  "touch": "Infra fundamentals",
+  "q": "Object, block, file storage.",
+  "body": "<b>Object storage</b> (S3-style): whole objects by key, cheap and durable, no in-place edits. <b>Block storage</b>: a virtual disk for one machine, like a database volume. <b>File storage</b>: a shared filesystem. Artifacts and exports go to object storage.",
+  "deepT": "Atomic publish",
+  "deep": [
+   "Upload outputs first, then write a manifest pointing to them. Consumers only read the manifest, so they never see half-finished output."
+  ]
+ },
+ {
+  "run": "Delivery",
+  "theme": "pad",
+  "type": "concept",
+  "genre": "DELIVERY · DEPLOYS",
+  "sec": 45,
+  "touch": "Playbook ch. 10",
+  "q": "Two safer ways to ship.",
+  "body": "A rolling update swaps pods a few at a time. These two add control.",
+  "modes": [
+   {
+    "label": "BLUE / GREEN",
+    "steps": [
+     [
+      "blue serves all",
+      "current",
+      ""
+     ],
+     [
+      "deploy green",
+      "idle copy",
+      ""
+     ],
+     [
+      "test green",
+      "smoke tests",
+      ""
+     ],
+     [
+      "switch traffic",
+      "all at once",
+      "hot"
+     ]
+    ],
+    "big": "1",
+    "note": "switch, and an instant rollback by switching back. Costs a second full environment."
+   },
+   {
+    "label": "CANARY",
+    "steps": [
+     [
+      "new version",
+      "1% of traffic",
+      "hot"
+     ],
+     [
+      "compare metrics",
+      "errors, latency",
+      ""
+     ],
+     [
+      "widen",
+      "10% → 50%",
+      ""
+     ],
+     [
+      "full rollout",
+      "or roll back",
+      ""
+     ]
+    ],
+    "big": "1%",
+    "note": "of users see a bad release first, instead of everyone."
+   }
+  ],
+  "deepT": "What neither undoes",
+  "deep": [
+   "A rollback reverts code, not side effects. Emails already sent, payments already charged or rows already migrated stay that way."
+  ]
+ },
+ {
+  "run": "Delivery",
+  "theme": "night",
+  "type": "blurb",
+  "genre": "DELIVERY · FLAGS",
+  "sec": 30,
+  "touch": "Your Shopify preview launch",
+  "q": "Feature flags separate deploy from release.",
+  "body": "Ship the code dark, then turn it on for a cohort, watch metrics, and widen. A flag is also a kill switch. It can’t undo an external side effect that already happened.",
+  "deepT": "Flag debt",
+  "deep": [
+   "Old flags pile up into untested code paths. Remove them once a feature is fully rolled out."
+  ]
+ },
+ {
+  "run": "Delivery",
+  "theme": "ink",
+  "type": "blurb",
+  "genre": "OBSERVABILITY · PILLARS",
+  "sec": 35,
+  "touch": "Your Splunk work at Tesla",
+  "q": "Metrics, logs, traces.",
+  "body": "<b>Metrics</b>: cheap numbers over time, for alerts and dashboards. <b>Logs</b>: detailed events, for the why. <b>Traces</b>: one request followed across services by a trace id. OpenTelemetry is the common standard for collecting all three.",
+  "deepT": "Cardinality",
+  "deep": [
+   "Putting a vehicle id or user id into a metric label creates a time series per value and can blow up your metrics system. Put ids in logs and traces instead."
+  ]
+ },
+ {
+  "run": "Delivery",
+  "theme": "violet",
+  "type": "blurb",
+  "genre": "OBSERVABILITY · SLOS",
+  "sec": 35,
+  "touch": "SRE fundamentals",
+  "q": "SLI, SLO, error budget.",
+  "body": "An <b>SLI</b> is a measurement, like the share of requests under 300 ms. An <b>SLO</b> is the target, say 99.9%. The <b>error budget</b> is the 0.1% you’re allowed to miss; while it lasts, ship faster, and when it’s spent, focus on reliability.",
+  "deepT": "SLA",
+  "deep": [
+   "An SLA is an SLO with a contract and consequences attached. Internal teams usually only have SLOs."
+  ]
+ },
+ {
+  "run": "Delivery",
+  "theme": "lapis",
+  "type": "quiz",
+  "genre": "OBSERVABILITY · LATENCY",
+  "sec": 25,
+  "touch": "SRE fundamentals",
+  "q": "p99 latency is 2 s. What does that mean?",
+  "opts": [
+   "Average is 2 s",
+   "99% of requests take ≤ 2 s",
+   "1% take exactly 2 s",
+   "The max is 2 s"
+  ],
+  "ans": 1,
+  "expl": "Averages hide the slow tail. One page that makes 50 backend calls hits the p99 often, so tail latency is what users feel.",
+  "deepT": "Measure where users are",
+  "deep": [
+   "Server-side p99 can look fine while clients time out behind a slow load balancer or retries."
+  ]
+ },
+ {
+  "run": "Databases",
+  "theme": "pad",
+  "type": "concept",
+  "genre": "DATABASES · YOUR SHOPIFY RACE",
+  "sec": 55,
+  "touch": "Your resume · Shopify",
+  "q": "The 250-change race, drawn.",
+  "body": "Two saves each check the count, then insert.",
+  "modes": [
+   {
+    "label": "NO LOCK",
+    "steps": [
+     [
+      "A reads count",
+      "249",
+      ""
+     ],
+     [
+      "B reads count",
+      "249",
+      ""
+     ],
+     [
+      "A inserts",
+      "250",
+      ""
+     ],
+     [
+      "B inserts",
+      "251",
+      "bad"
+     ]
+    ],
+    "big": "251",
+    "note": "Both checks passed because both read before either wrote."
+   },
+   {
+    "label": "LOCKED",
+    "steps": [
+     [
+      "A locks parent row",
+      "FOR UPDATE",
+      "hot"
+     ],
+     [
+      "B waits for the lock",
+      "blocked",
+      ""
+     ],
+     [
+      "A recounts, inserts, commits",
+      "250",
+      ""
+     ],
+     [
+      "B recounts: 250",
+      "rejects",
+      "hot"
+     ]
+    ],
+    "big": "250",
+    "note": "Recount and insert share one lock, and every writer takes it."
+   }
+  ],
+  "deepT": "What he may push on",
+  "deep": [
+   "Which exact row did you lock? Does every code path that adds changes take that lock? How did a test force two saves to overlap? What about contention and lock order?"
+  ]
+ },
+ {
+  "run": "Databases",
+  "theme": "orange",
+  "type": "myth",
+  "genre": "MYTH OR FACT · POSTGRES",
+  "sec": 30,
+  "touch": "PostgreSQL docs",
+  "q": "Putting the check and the insert in one transaction stops the race.",
+  "ans": "Myth",
+  "expl": "Under PostgreSQL’s default Read Committed, two transactions can both read 249 and both insert. You need a lock both writers share, a conditional write, or Serializable with retries.",
+  "deepT": "Say this in the interview",
+  "deep": [
+   "“Transaction” is not a magic race fix. Name the isolation level and the exact thing that serializes the writers."
+  ]
+ },
+ {
+  "run": "Databases",
+  "theme": "poster",
+  "type": "quiz",
+  "genre": "DATABASES · POSTGRES",
+  "sec": 25,
+  "touch": "PostgreSQL docs",
+  "q": "PostgreSQL’s default isolation level?",
+  "opts": [
+   "Read Uncommitted",
+   "Read Committed",
+   "Repeatable Read",
+   "Serializable"
+  ],
+  "ans": 1,
+  "expl": "Read Committed: each statement sees data committed before that statement began. It does not make multi-step application logic atomic.",
+  "deepT": "Isolation in one line each",
+  "deep": [
+   "Read Committed: per-statement snapshot. Repeatable Read: one snapshot for the whole transaction. Serializable: as if transactions ran one at a time, aborting conflicts."
+  ]
+ },
+ {
+  "run": "Databases",
+  "theme": "night",
+  "type": "code",
+  "genre": "DATABASES · INVENTORY",
+  "sec": 35,
+  "touch": "Your resume · ModCentral last-unit protection",
+  "q": "One statement, no race.",
+  "body": "Let the database check and decrement together, then look at how many rows came back.",
+  "modes": [
+   {
+    "label": "SQL",
+    "code": "UPDATE inventory\nSET qty = qty - 1\nWHERE id = $1 AND qty > 0\nRETURNING qty;",
+    "out": "0 rows = sold out · 1 row = you got the unit"
+   }
+  ],
+  "deepT": "Then reserve in the same transaction",
+  "deep": [
+   "Create the reservation row in the same transaction as the decrement, so you never hold stock without a reservation or vice versa."
+  ]
+ },
+ {
+  "run": "Databases",
+  "theme": "lapis",
+  "type": "blurb",
+  "genre": "DATABASES · ISOLATION",
+  "sec": 30,
+  "touch": "PostgreSQL docs",
+  "q": "Serializable means “retry me”.",
+  "body": "Serializable makes transactions behave as if they ran one at a time, by aborting one that conflicts with a <b>serialization failure</b>. Your code must catch it and rerun the whole transaction, not just the last statement.",
+  "deepT": "Trade-off",
+  "deep": [
+   "Simpler reasoning, more aborts under contention. Explicit row locks give more control but you must make every writer use them."
+  ]
+ },
+ {
+  "run": "Databases",
+  "theme": "violet",
+  "type": "blurb",
+  "genre": "DATABASES · DEADLOCKS",
+  "sec": 30,
+  "touch": "PostgreSQL docs",
+  "q": "Deadlocks: same order, short transactions.",
+  "body": "A <span class=\"mark\">deadlock</span> is two transactions each waiting for a lock the other holds. PostgreSQL detects it and aborts one. Prevent it by locking in a consistent order, keeping transactions short, and retrying the aborted one.",
+  "deepT": "Example",
+  "deep": [
+   "A locks row 1 then row 2, B locks row 2 then row 1. Sorting the ids before locking removes the cycle."
+  ]
+ },
+ {
+  "run": "Databases",
+  "theme": "news",
+  "type": "blurb",
+  "genre": "DATABASES · ACID",
+  "sec": 30,
+  "touch": "Database fundamentals",
+  "q": "ACID in one line each.",
+  "body": "<b>Atomic</b>: all or nothing. <b>Consistent</b>: constraints hold before and after. <b>Isolated</b>: concurrent transactions don’t see each other’s partial work, to the degree the isolation level promises. <b>Durable</b>: committed data survives a crash.",
+  "deepT": "Durability under the hood",
+  "deep": [
+   "Postgres writes changes to the write-ahead log and flushes it before confirming a commit, so it can replay after a crash."
+  ]
+ },
+ {
+  "run": "Data",
+  "theme": "pad",
+  "type": "blurb",
+  "genre": "DATABASES · INDEXES",
+  "sec": 35,
+  "touch": "Playbook ch. 10",
+  "q": "Indexes speed reads and slow writes.",
+  "body": "A B-tree index finds rows by value or range in O(log n) instead of scanning. Each index costs storage and work on every insert and update. A composite index on (market, started_at) helps queries that filter by market first.",
+  "deepT": "Check, don’t guess",
+  "deep": [
+   "Run EXPLAIN ANALYZE to see whether Postgres actually used the index or did a sequential scan."
+  ]
+ },
+ {
+  "run": "Data",
+  "theme": "poster",
+  "type": "quiz",
+  "genre": "DATABASES · INDEXES",
+  "sec": 30,
+  "touch": "Playbook ch. 10",
+  "q": "Index on (market, started_at). Which query uses it best?",
+  "opts": [
+   "WHERE started_at > X",
+   "WHERE market = ‘AUS’ AND started_at > X",
+   "WHERE status = ‘done’",
+   "ORDER BY random()"
+  ],
+  "ans": 1,
+  "expl": "The index is sorted by market, then started_at. Equality on market plus a range on started_at fits that order; started_at alone skips the leading column.",
+  "deepT": "Leftmost prefix",
+  "deep": [
+   "(a, b, c) helps queries on a, on a and b, and on a, b and c. Not on b alone."
+  ]
+ },
+ {
+  "run": "Data",
+  "theme": "ink",
+  "type": "blurb",
+  "genre": "DATABASES · MVCC",
+  "sec": 30,
+  "touch": "PostgreSQL internals",
+  "q": "Readers don’t block writers in Postgres.",
+  "body": "With <span class=\"mark\">MVCC</span>, an update writes a new row version instead of overwriting. Each transaction reads the versions visible to its snapshot, so reads never wait for writes. VACUUM cleans up dead versions later.",
+  "deepT": "Long transactions",
+  "deep": [
+   "A transaction left open for hours stops VACUUM from cleaning versions it might still see, and tables bloat."
+  ]
+ },
+ {
+  "run": "Data",
+  "theme": "lapis",
+  "type": "blurb",
+  "genre": "DATABASES · REPLICATION",
+  "sec": 30,
+  "touch": "Database fundamentals",
+  "q": "Replica lag breaks “I just saved it”.",
+  "body": "Writes go to the primary; read replicas copy them asynchronously, a little behind. A user who saves and immediately reads from a replica can see old data. Read your own writes from the primary, or wait for the replica to catch up.",
+  "deepT": "Failover",
+  "deep": [
+   "If the primary dies, a replica is promoted. With async replication, the last few committed writes can be lost."
+  ]
+ },
+ {
+  "run": "Data",
+  "theme": "violet",
+  "type": "blurb",
+  "genre": "DATABASES · SCALING",
+  "sec": 30,
+  "touch": "Database fundamentals",
+  "q": "Sharding: split data by key.",
+  "body": "Each shard holds part of the data, chosen by a key like market or vehicle id. Writes scale out, but queries across shards get hard and one busy key can create a hot shard. Most systems should exhaust indexes, caching and replicas first.",
+  "deepT": "Partitioning in one database",
+  "deep": [
+   "Postgres table partitioning (for example by month) keeps a single database but makes old data cheap to drop."
+  ]
+ },
+ {
+  "run": "Data",
+  "theme": "night",
+  "type": "blurb",
+  "genre": "DATABASES · ORMS",
+  "sec": 30,
+  "touch": "Full-stack fundamentals",
+  "q": "The N+1 query problem.",
+  "body": "Load 100 trips, then fetch each trip’s vehicle in a loop: 101 queries. ORMs make this easy to write by accident. Fix it with a join or by fetching all needed vehicles in one IN query.",
+  "deepT": "Spotting it",
+  "deep": [
+   "Logs full of nearly identical queries, and a page that gets slower as the list grows."
+  ]
+ },
+ {
+  "run": "Data",
+  "theme": "poster",
+  "type": "blurb",
+  "genre": "DATA STORES · REDIS",
+  "sec": 30,
+  "touch": "Infra fundamentals",
+  "q": "Redis: fast, in memory, keyed.",
+  "body": "Redis keeps key-value data in memory with optional persistence. Common uses: caches, rate-limit counters, short-lived locks with a TTL, and simple queues. Treat it as fast but losable unless persistence is configured.",
+  "deepT": "Locks with TTL",
+  "deep": [
+   "A Redis lock that expires while the holder is still working can let a second worker in. That’s where fencing tokens come in."
+  ]
+ },
+ {
+  "run": "Distributed",
+  "theme": "news",
+  "type": "blurb",
+  "genre": "DISTRIBUTED · DELIVERY",
+  "sec": 30,
+  "touch": "Distributed systems fundamentals",
+  "q": "At most once, at least once, exactly once.",
+  "body": "<b>At most once</b>: never duplicated, may be lost. <b>At least once</b>: never lost, may be duplicated, which is the usual default. <b>Exactly once</b> in practice means at least once plus idempotent handling.",
+  "deepT": "Say “effectively once”",
+  "deep": [
+   "Claiming true exactly-once delivery across systems invites pushback. Describe the dedup mechanism instead."
+  ]
+ },
+ {
+  "run": "Distributed",
+  "theme": "orange",
+  "type": "myth",
+  "genre": "MYTH OR FACT · DISTRIBUTED",
+  "sec": 30,
+  "touch": "Playbook ch. 11",
+  "q": "Order events from different machines by their wall-clock timestamps.",
+  "ans": "Myth",
+  "expl": "Clocks drift and jump, so two machines can disagree by milliseconds or more. Order per entity with version or sequence numbers set by a single writer.",
+  "deepT": "For vehicle state",
+  "deep": [
+   "Keep a per-vehicle sequence. Drop an update whose sequence is lower than the one you already stored."
+  ]
+ },
+ {
+  "run": "Distributed",
+  "theme": "pad",
+  "type": "blurb",
+  "genre": "DISTRIBUTED · CAP",
+  "sec": 30,
+  "touch": "Distributed systems fundamentals",
+  "q": "CAP, stated correctly.",
+  "body": "When the network partitions, a system must choose: keep answering with possibly stale data (availability) or refuse until it’s sure (consistency). Without a partition you get both; then the trade-off is latency versus consistency.",
+  "deepT": "Pick per operation",
+  "deep": [
+   "Showing a dashboard can be available and slightly stale. Assigning a vehicle should be consistent and fail closed."
+  ]
+ },
+ {
+  "run": "Distributed",
+  "theme": "ink",
+  "type": "blurb",
+  "genre": "DISTRIBUTED · CONSENSUS",
+  "sec": 30,
+  "touch": "Distributed systems fundamentals",
+  "q": "Raft: agree through a majority.",
+  "body": "Nodes elect a leader; the leader appends entries to a log and they count as committed once a majority stores them. With 5 nodes, 2 can fail. etcd, the store behind Kubernetes, uses Raft.",
+  "deepT": "Why odd numbers",
+  "deep": [
+   "3 nodes tolerate 1 failure, 4 nodes still only tolerate 1. The extra node adds cost without more tolerance."
+  ]
+ },
+ {
+  "run": "Distributed",
+  "theme": "violet",
+  "type": "blurb",
+  "genre": "DISTRIBUTED · RESILIENCE",
+  "sec": 30,
+  "touch": "Playbook ch. 09",
+  "q": "Circuit breaker: stop calling a dead dependency.",
+  "body": "After repeated failures the breaker opens and calls fail fast for a cooldown. Then it goes half-open and lets a few test calls through. It protects threads and the struggling upstream. Your fast-fail for dead sources at Tesla is the same idea.",
+  "deepT": "Pair with fallbacks",
+  "deep": [
+   "When open, return cached data marked stale, or a partial result that clearly says which source is missing."
+  ]
+ },
+ {
+  "run": "Distributed",
+  "theme": "lapis",
+  "type": "blurb",
+  "genre": "DISTRIBUTED · RATE LIMITING",
+  "sec": 30,
+  "touch": "Systems fundamentals",
+  "q": "Token bucket: steady rate, allowed bursts.",
+  "body": "Tokens refill at rate r up to a bucket size b. Each request spends one; empty bucket means reject or wait. Bursts up to b pass, the long-run rate stays at r. Return 429 with Retry-After when limiting.",
+  "deepT": "Across many servers",
+  "deep": [
+   "A per-server limit multiplies with replica count. Shared limits usually live in Redis."
+  ]
+ },
+ {
+  "run": "Distributed",
+  "theme": "poster",
+  "type": "blurb",
+  "genre": "DISTRIBUTED · RETRIES",
+  "sec": 30,
+  "touch": "Playbook ch. 09",
+  "q": "Retries can cause the outage.",
+  "body": "If every layer retries 3 times, one failing call deep in the stack becomes dozens. Retry only idempotent operations, use exponential backoff with jitter, cap attempts, and retry at one layer.",
+  "deepT": "Retry budget",
+  "deep": [
+   "Allow retries to be at most about 10% of traffic. When failures exceed that, stop retrying and fail fast."
+  ]
+ },
+ {
+  "run": "APIs",
+  "theme": "poster",
+  "type": "blurb",
+  "genre": "APIS · TERMS",
+  "sec": 30,
+  "touch": "Playbook ch. 09",
+  "q": "Idempotency key: same request, same effect.",
+  "body": "The client sends a unique key with the request. The server stores the key with the result, so a retry with the same key returns the stored result instead of acting twice.",
+  "deepT": "Where it matters",
+  "deep": [
+   "Payments, job creation, any command an operator might double-tap or a client might retry after a timeout. The key must cover the business effect, not just the HTTP call."
+  ]
+ },
+ {
+  "run": "APIs",
+  "theme": "orange",
+  "type": "myth",
+  "genre": "MYTH OR FACT · APIS",
+  "sec": 25,
+  "touch": "Playbook ch. 14",
+  "q": "A timeout means the server did nothing.",
+  "ans": "Myth",
+  "expl": "The request may have succeeded and only the response got lost. That is why a retry must reuse the same operation identity.",
+  "deepT": "How to recover",
+  "deep": [
+   "Retry with the same idempotency key, or query status by the client-chosen id before trying again."
+  ]
+ },
+ {
+  "run": "APIs",
+  "theme": "pad",
+  "type": "flow",
+  "genre": "APIS · JOBS",
+  "sec": 40,
+  "touch": "Playbook ch. 09",
+  "q": "POST /jobs, done right.",
+  "steps": [
+   [
+    "POST /jobs + Idempotency-Key",
+    "request",
+    ""
+   ],
+   [
+    "Validate and authorize",
+    "server side",
+    ""
+   ],
+   [
+    "202 Accepted + job id",
+    "not done yet",
+    "hot"
+   ],
+   [
+    "Worker: queued → running",
+    "async",
+    ""
+   ],
+   [
+    "GET /jobs/{id}",
+    "status",
+    ""
+   ],
+   [
+    "succeeded or failed",
+    "terminal",
+    ""
+   ]
+  ],
+  "foot": "Accepted is not completed. Define legal transitions so a failure never looks like success.",
+  "deepT": "Extras he might ask about",
+  "deep": [
+   "Retriable versus permanent errors, a timeout budget, rate limits, cancellation, and an audit trail of who triggered what."
+  ]
+ },
+ {
+  "run": "APIs",
+  "theme": "lapis",
+  "type": "quiz",
+  "genre": "APIS · HTTP",
+  "sec": 30,
+  "touch": "Playbook ch. 09",
+  "q": "Which response should a client retry with backoff?",
+  "opts": [
+   "400 Bad Request",
+   "403 Forbidden",
+   "503 Service Unavailable",
+   "422 Unprocessable"
+  ],
+  "ans": 2,
+  "expl": "5xx and 429 are usually worth retrying with backoff. Most 4xx mean the request itself is wrong and will fail the same way again.",
+  "deepT": "Backoff",
+  "deep": [
+   "Exponential backoff with jitter spreads retries out so thousands of clients don’t hit a recovering server at the same instant."
+  ]
+ },
+ {
+  "run": "APIs",
+  "theme": "ink",
+  "type": "blurb",
+  "genre": "YOUR STORY · MODCENTRAL",
+  "sec": 35,
+  "touch": "Your resume · ModCentral",
+  "q": "A transaction can’t commit Stripe.",
+  "body": "The payment lives on another system. Model it as states: reserve inventory → payment pending → paid or failed → release on expiry. Deduplicate webhooks by event id and reconcile against the provider.",
+  "deepT": "Be honest about what you built",
+  "deep": [
+   "If you didn’t implement webhook dedup or reconciliation, say it’s what you’d add next. That reads as stronger than overclaiming."
+  ]
+ },
+ {
+  "run": "Kafka",
+  "theme": "news",
+  "type": "blurb",
+  "genre": "KAFKA · TERMS",
+  "sec": 35,
+  "touch": "Kafka design docs",
+  "q": "Kafka in four words.",
+  "body": "<b>Topic</b>: a named stream. <b>Partition</b>: an ordered log inside a topic. <b>Offset</b>: a record’s position in a partition. <b>Consumer group</b>: consumers sharing the work, each partition owned by one member.",
+  "deepT": "Reading versus committing",
+  "deep": [
+   "Reading a record and committing its offset are separate steps. The committed offset is where the group restarts after a crash."
+  ]
+ },
+ {
+  "run": "Kafka",
+  "theme": "poster",
+  "type": "quiz",
+  "genre": "KAFKA · CONSUMERS",
+  "sec": 30,
+  "touch": "Kafka design docs",
+  "q": "6 partitions, 10 consumers in one group. How many are reading?",
+  "opts": [
+   "10",
+   "6",
+   "4",
+   "1"
+  ],
+  "ans": 1,
+  "expl": "Each partition has one active owner in the group, so 4 consumers sit idle. More consumers than partitions adds no parallelism.",
+  "deepT": "Rebalance",
+  "deep": [
+   "When a consumer joins or leaves, the group reassigns partitions. Work in flight can be redelivered, which is one more reason handlers must be idempotent."
+  ]
+ },
+ {
+  "run": "Kafka",
+  "theme": "orange",
+  "type": "myth",
+  "genre": "MYTH OR FACT · KAFKA",
+  "sec": 25,
+  "touch": "Kafka design docs",
+  "q": "Kafka keeps every record in a topic in order.",
+  "ans": "Myth",
+  "expl": "Order holds within a partition only. Give related records the same key, such as a vehicle id, so they land in one partition.",
+  "deepT": "Hot keys",
+  "deep": [
+   "One very busy key pins all its traffic to one partition. Mention it as a trade-off of keying."
+  ]
+ },
+ {
+  "run": "Kafka",
+  "theme": "night",
+  "type": "concept",
+  "genre": "KAFKA · EXACTLY ONCE?",
+  "sec": 55,
+  "touch": "Playbook ch. 09",
+  "q": "Crash after the write, before the commit.",
+  "body": "The consumer writes a row, crashes, then rereads the same record.",
+  "modes": [
+   {
+    "label": "NAIVE",
+    "steps": [
+     [
+      "read offset 42",
+      "event e7",
+      ""
+     ],
+     [
+      "insert row",
+      "effect",
+      ""
+     ],
+     [
+      "crash",
+      "offset not committed",
+      "bad"
+     ],
+     [
+      "reread 42, insert again",
+      "duplicate",
+      "bad"
+     ]
+    ],
+    "big": "2",
+    "note": "rows for one event."
+   },
+   {
+    "label": "FIXED",
+    "steps": [
+     [
+      "read offset 42",
+      "event e7",
+      ""
+     ],
+     [
+      "one transaction",
+      "row + processed(e7)",
+      "hot"
+     ],
+     [
+      "crash, reread 42",
+      "e7 already exists",
+      ""
+     ],
+     [
+      "skip, commit offset",
+      "no duplicate",
+      "hot"
+     ]
+    ],
+    "big": "1",
+    "note": "row: the event id is unique and written in the same transaction as the effect."
+   }
+  ],
+  "deepT": "What Kafka transactions don’t cover",
+  "deep": [
+   "Producer idempotence and Kafka transactions don’t make an external side effect, like a database write or an API call, exactly once by themselves."
+  ]
+ },
+ {
+  "run": "Kafka",
+  "theme": "violet",
+  "type": "blurb",
+  "genre": "KAFKA · FAILURE",
+  "sec": 35,
+  "touch": "Playbook ch. 09",
+  "q": "Poison messages and backpressure.",
+  "body": "A <span class=\"mark\">poison message</span> fails every retry and blocks its partition. Cap retries, send it to a dead-letter topic and alert. <b>Backpressure</b> means slowing intake when downstream is slow: bounded queues and worker limits, not unlimited goroutines.",
+  "deepT": "Replay",
+  "deep": [
+   "Replaying a topic reprocesses old records. Safe only if handlers are idempotent and you keep dedup state long enough."
+  ]
+ },
+ {
+  "run": "Reliability",
+  "theme": "pad",
+  "type": "blurb",
+  "genre": "RELIABILITY · CACHING",
+  "sec": 35,
+  "touch": "Playbook ch. 09",
+  "q": "A cache needs four answers.",
+  "body": "<b>Key</b>: what exactly identifies the data? <b>Owner</b>: who may read it? <b>Freshness</b>: TTL and what invalidates it? <b>Staleness</b>: is old data acceptable for this action?",
+  "deepT": "Cache stampede",
+  "deep": [
+   "When a hot key expires, many requests miss at once and flood the upstream. Single-flight (one fetch, others wait) or early refresh prevents it."
+  ]
+ },
+ {
+  "run": "Reliability",
+  "theme": "lapis",
+  "type": "quiz",
+  "genre": "RELIABILITY · SIGNALS",
+  "sec": 30,
+  "touch": "Playbook ch. 09",
+  "q": "Error rate is 0.1%, but queue lag has grown all day. Healthy?",
+  "opts": [
+   "Yes, errors are low",
+   "No, work isn’t finishing",
+   "Only if p99 is high",
+   "Can’t tell"
+  ],
+  "ans": 1,
+  "expl": "A queue that keeps growing means work arrives faster than it completes. Users are waiting even though nothing is erroring.",
+  "deepT": "Missing, expired, empty, failed",
+  "deep": [
+   "Four different states that UIs often show the same way. Keep them distinct so “no data” never looks like “all clear”."
+  ]
+ },
+ {
+  "run": "Reliability",
+  "theme": "ink",
+  "type": "blurb",
+  "genre": "RELIABILITY · OBSERVABILITY",
+  "sec": 30,
+  "touch": "Playbook ch. 09",
+  "q": "Watch these first.",
+  "body": "User success rate, p95 and p99 latency, job completion time, queue lag, retry rate and dependency errors. Put a request or event id in every log line so one failure can be traced end to end.",
+  "deepT": "Good alerts",
+  "deep": [
+   "An alert should point to an action and name the affected user path. If nobody can act on it, it’s noise."
+  ]
+ },
+ {
+  "run": "Reliability",
+  "theme": "poster",
+  "type": "flow",
+  "genre": "RELIABILITY · DEBUGGING",
+  "sec": 35,
+  "touch": "Playbook ch. 09",
+  "q": "Debugging in production.",
+  "steps": [
+   [
+    "What changed?",
+    "deploy, config, data",
+    ""
+   ],
+   [
+    "Who is affected?",
+    "which cohort",
+    ""
+   ],
+   [
+    "First bad state",
+    "where it starts",
+    "hot"
+   ],
+   [
+    "Good vs bad request",
+    "compare one each",
+    ""
+   ],
+   [
+    "Restore users",
+    "roll back or disable",
+    ""
+   ],
+   [
+    "Then reproduce",
+    "minimal case",
+    ""
+   ]
+  ],
+  "foot": "Restore the user path first, then find the cause.",
+  "deepT": "Tie it to your story",
+  "deep": [
+   "Your Tesla source failures fit this shape: which source, which requests, where the bad data first appeared, and what fast-fail changed."
+  ]
+ },
+ {
+  "run": "Frontend",
+  "theme": "violet",
+  "type": "code",
+  "genre": "TYPESCRIPT · STATES",
+  "sec": 40,
+  "touch": "Playbook ch. 10",
+  "q": "Make every state explicit.",
+  "body": "A discriminated union means the UI can’t read data that doesn’t exist yet.",
+  "modes": [
+   {
+    "label": "TS",
+    "code": "type Fleet =\n  | { status: \"loading\" }\n  | { status: \"error\"; message: string }\n  | { status: \"ready\"; vehicles: Vehicle[] };\n\nif (fleet.status === \"ready\") {\n  render(fleet.vehicles);\n}",
+    "out": "fleet.vehicles only compiles after the check"
+   }
+  ],
+  "deepT": "Don’t forget stale and empty",
+  "deep": [
+   "Loading, empty, stale, error and success are five different screens. A stale dashboard must never silently enable a destructive action."
+  ]
+ },
+ {
+  "run": "Frontend",
+  "theme": "orange",
+  "type": "myth",
+  "genre": "MYTH OR FACT · TYPESCRIPT",
+  "sec": 25,
+  "touch": "TypeScript handbook",
+  "q": "TypeScript types check the JSON your API returns.",
+  "ans": "Myth",
+  "expl": "Types disappear at runtime. Validate untrusted JSON with a runtime schema before trusting it.",
+  "deepT": "Where to validate",
+  "deep": [
+   "At the boundary, right after fetch. Then everything inside the app can trust the types."
+  ]
+ },
+ {
+  "run": "Frontend",
+  "theme": "poster",
+  "type": "blurb",
+  "genre": "REACT · RACES",
+  "sec": 30,
+  "touch": "Playbook ch. 10",
+  "q": "The slow old request wins.",
+  "body": "You type “A”, then “AB”. If the “A” request finishes last, the screen shows the wrong results. Cancel old requests with AbortController, or ignore any response that isn’t from the latest request.",
+  "deepT": "Same bug, server side",
+  "deep": [
+   "Out-of-order responses are the frontend version of out-of-order events. Version or sequence numbers fix both."
+  ]
+ },
+ {
+  "run": "Frontend",
+  "theme": "lapis",
+  "type": "blurb",
+  "genre": "REACT · EFFECTS",
+  "sec": 30,
+  "touch": "React docs",
+  "q": "Effects sync. Events act.",
+  "body": "Derive values during render when you can. Use effects only to sync with external systems. Put user-triggered changes, like submitting a form, in event handlers.",
+  "deepT": "Pending mutations",
+  "deep": [
+   "Disable conflicting actions while a mutation is pending, show server conflicts, and refetch the authoritative state afterwards."
+  ]
+ },
+ {
+  "run": "LLM",
+  "theme": "night",
+  "type": "blurb",
+  "genre": "YOUR STORY · TESLA",
+  "sec": 35,
+  "touch": "Your resume · Tesla Energy",
+  "q": "Code computes. The model writes.",
+  "body": "In your Tesla platform, deterministic code produced the numbers and the model wrote around them. Never let a model compute what code can compute exactly. Enforce an output schema, and show missing data as missing.",
+  "deepT": "Be precise about the 78%",
+  "deep": [
+   "Know whether it measured model latency or total response time, and what quality checks ran alongside it."
+  ]
+ },
+ {
+  "run": "LLM",
+  "theme": "violet",
+  "type": "blurb",
+  "genre": "LLM SYSTEMS · SAFETY",
+  "sec": 35,
+  "touch": "Playbook ch. 10",
+  "q": "Retrieve, suggest, act: three separate powers.",
+  "body": "Treat retrieved text as data, never instructions. Limit which tools the model can call, check permissions on the server, validate structured output, and require human approval for consequential actions. Keep an audit trail.",
+  "deepT": "For an ops assistant",
+  "deep": [
+   "Suggesting “reassign vehicle 12” is low risk. Doing it is not. Approval belongs where the action can’t be undone."
+  ]
+ },
+ {
+  "run": "LLM",
+  "theme": "poster",
+  "type": "quiz",
+  "genre": "LLM SYSTEMS · EVALS",
+  "sec": 30,
+  "touch": "Playbook ch. 10",
+  "q": "You changed the prompt. What proves it’s better?",
+  "opts": [
+   "It feels better",
+   "Latency dropped",
+   "A fixed eval set scoring quality, latency and cost",
+   "Fewer tokens"
+  ],
+  "ans": 2,
+  "expl": "A repeatable set of normal, adversarial and failure cases, run before and after. Speed alone can hide quality loss.",
+  "deepT": "Your RoboBrowser angle",
+  "deep": [
+   "An accuracy eval pipeline is exactly this habit. Mention it if LLM work comes up."
+  ]
+ },
+ {
+  "run": "Stories",
+  "theme": "ink",
+  "type": "blurb",
+  "genre": "YOUR STORY · OPENING",
+  "sec": 40,
+  "touch": "Playbook ch. 06 draft",
+  "q": "Your 60-second opening.",
+  "body": "CS at Carleton, internships in production backend and full-stack. Tesla Energy: backend integrations for an internal LLM platform, then caching and isolating failing sources. Shopify: agent tools, data APIs, concurrency correctness. Why Robotaxi: reliable operational software directly shapes what riders experience.",
+  "deepT": "Make it yours",
+  "deep": [
+   "Rewrite it in your own words and say it out loud a few times. Fix tense for Shopify as the term ends."
+  ]
+ },
+ {
+  "run": "Stories",
+  "theme": "night",
+  "type": "stat",
+  "genre": "YOUR STORY · TESLA ENERGY",
+  "sec": 35,
+  "touch": "Your resume",
+  "q": "Tesla Energy platform, by the numbers",
+  "big": "97",
+  "unit": "% cache hits",
+  "rows": [
+   [
+    "Advisors served",
+    "124"
+   ],
+   [
+    "Data sources",
+    "12"
+   ],
+   [
+    "Cache hit rate",
+    "39% → 97%"
+   ],
+   [
+    "Fetch errors",
+    "5.8% → 0.02%"
+   ],
+   [
+    "LLM inference time",
+    "−78%"
+   ]
+  ],
+  "foot": "Know each number’s window and denominator.",
+  "deepT": "Before you quote them",
+  "deep": [
+   "Fill in the metric window, environment, load, p50/p95 and how failure was defined. A precise limitation beats a confident invented detail."
+  ]
+ },
+ {
+  "run": "Stories",
+  "theme": "pad",
+  "type": "flow",
+  "genre": "YOUR STORY · TESLA ENERGY",
+  "sec": 35,
+  "touch": "Playbook ch. 06",
+  "q": "Tell it in this order.",
+  "steps": [
+   [
+    "User need",
+    "advisors",
+    ""
+   ],
+   [
+    "Request path",
+    "cache → sources → model",
+    ""
+   ],
+   [
+    "Observed failure",
+    "flaky source",
+    "bad"
+   ],
+   [
+    "Isolate the cause",
+    "unstable keys",
+    ""
+   ],
+   [
+    "Fix",
+    "stable keys, fast-fail",
+    "hot"
+   ],
+   [
+    "Validate and roll out",
+    "measured",
+    ""
+   ],
+   [
+    "Remaining limit",
+    "be honest",
+    ""
+   ]
+  ],
+  "foot": "Say which parts you built and which already existed.",
+  "deepT": "Likely follow-ups",
+  "deep": [
+   "What made a key unstable? Dead versus slow source? How did you pick the timeout? Was stale data allowed? How was partial data marked? How did the concurrency cap work across replicas?"
+  ]
+ },
+ {
+  "run": "Stories",
+  "theme": "lapis",
+  "type": "quiz",
+  "genre": "YOUR STORY · TESLA ENERGY",
+  "sec": 30,
+  "touch": "Playbook ch. 09",
+  "q": "“Cache hits went from 39% to 97%.” What will he ask first?",
+  "opts": [
+   "Which cache library?",
+   "97% of what: requests, keys or source calls?",
+   "Was it Redis?",
+   "How long it took you"
+  ],
+  "ans": 1,
+  "expl": "A rate needs a denominator and a window. Also be ready for whether stale data was allowed.",
+  "deepT": "Same for errors",
+  "deep": [
+   "5.8% → 0.02% of what, measured over which period? Have the answer before he asks."
+  ]
+ },
+ {
+  "run": "Stories",
+  "theme": "violet",
+  "type": "blurb",
+  "genre": "YOUR STORY · SHOPIFY",
+  "sec": 30,
+  "touch": "Your resume · Shopify",
+  "q": "Shopify: say the invariant first.",
+  "body": "“Committed changes for one object must never exceed 250.” Then: which row you locked, whether every writer takes that lock, and how a test forced two saves to overlap.",
+  "deepT": "Then the trade-offs",
+  "deep": [
+   "Lock contention, consistent lock order, deadlock handling and rollback. Draw the two-request timeline if you can share a screen."
+  ]
+ },
+ {
+  "run": "Stories",
+  "theme": "poster",
+  "type": "flow",
+  "genre": "BEHAVIORAL · STAR",
+  "sec": 30,
+  "touch": "Playbook ch. 07",
+  "q": "STAR in two minutes.",
+  "steps": [
+   [
+    "Situation",
+    "15 s",
+    ""
+   ],
+   [
+    "Task",
+    "15 s",
+    ""
+   ],
+   [
+    "Action",
+    "60 s",
+    "hot"
+   ],
+   [
+    "Result",
+    "20 s",
+    ""
+   ],
+   [
+    "Reflection",
+    "10 s",
+    ""
+   ]
+  ],
+  "foot": "“I” for your work, “we” only for real team decisions.",
+  "deepT": "Six stories to have ready",
+  "deep": [
+   "Hard debugging, concurrency correctness, end-to-end ownership, constraints and priorities, disagreement or feedback, and a real failure with what you changed after."
+  ]
+ },
+ {
+  "run": "Design",
+  "theme": "news",
+  "type": "blurb",
+  "genre": "DESIGN · ASSIGNMENT",
+  "sec": 35,
+  "touch": "Playbook ch. 11",
+  "q": "Available is not reserved.",
+  "body": "Two dispatchers can both see a vehicle as available. Assign with an atomic state change or a <b>lease</b>, a time-limited claim. A <b>fencing token</b> increases with each lease, so a stale holder’s late write gets rejected.",
+  "deepT": "Read-then-write is the bug",
+  "deep": [
+   "Same shape as your Shopify race: two readers both see “free”, both write. The fix is always one atomic step or a shared lock."
+  ]
+ },
+ {
+  "run": "Design",
+  "theme": "ink",
+  "type": "blurb",
+  "genre": "DESIGN · OUTBOX",
+  "sec": 35,
+  "touch": "Playbook ch. 11",
+  "q": "Transactional outbox.",
+  "body": "Problem: update the database and publish an event; one can succeed without the other. Fix: write the event to an outbox table in the same transaction, and a relay publishes it afterwards. Consumers still deduplicate by event id.",
+  "deepT": "Why not publish inside the transaction",
+  "deep": [
+   "If the publish succeeds and the transaction rolls back, consumers act on something that never happened."
+  ]
+ },
+ {
+  "run": "Design",
+  "theme": "pad",
+  "type": "flow",
+  "genre": "DESIGN · FLEET READINESS",
+  "sec": 40,
+  "touch": "Playbook ch. 11 practice prompt",
+  "q": "Readiness dashboard, simplest version.",
+  "steps": [
+   [
+    "Vehicle events in",
+    "stream",
+    ""
+   ],
+   [
+    "Validate, order by version",
+    "drop stale",
+    ""
+   ],
+   [
+    "Current-state store",
+    "durable",
+    ""
+   ],
+   [
+    "Paginated API",
+    "read only",
+    ""
+   ],
+   [
+    "Dashboard",
+    "freshness + reasons",
+    "hot"
+   ]
+  ],
+  "foot": "Show how stale each vehicle’s data is. A stale view must never enable a destructive action.",
+  "deepT": "Failure drills",
+  "deep": [
+   "A source goes silent, events arrive twice, a release changes the schema, an operator retries after a timeout. Say which actions fail closed and which can show stale reads."
+  ]
+ },
+ {
+  "run": "Tesla",
+  "theme": "news",
+  "type": "blurb",
+  "genre": "TESLA · STRATEGY",
+  "sec": 30,
+  "touch": "Tesla About + Master Plan IV",
+  "q": "Read Master Plan Part IV.",
+  "body": "Published September 1, 2025, it links sustainability, manufacturing scale and AI in the physical world, and Tesla’s About page now leads with abundance. Pick one line you genuinely connect to your own work.",
+  "deepT": "Why it matters",
+  "deep": [
+   "Tesla’s instructions ask candidates to research beyond surface facts, naming Master Plans, shareholder material and Impact Reports."
+  ]
+ },
+ {
+  "run": "Tesla",
+  "theme": "ink",
+  "type": "stat",
+  "genre": "TESLA · ROBOTAXI",
+  "sec": 30,
+  "touch": "Tesla Q3 2026 update",
+  "q": "Robotaxi, as Tesla reported it in Q3 2026",
+  "big": "Sep 3",
+  "unit": "2026",
+  "rows": [
+   [
+    "Cybercab rides start",
+    "Austin"
+   ],
+   [
+    "Unsupervised miles",
+    "~2 million"
+   ],
+   [
+    "Wait times",
+    "down"
+   ]
+  ],
+  "foot": "Tesla-reported and dated. Check the newest update before quoting.",
+  "deepT": "Why ops software matters here",
+  "deep": [
+   "Tesla tied shorter waits to fleet supply and orchestration. That’s the layer this team builds: availability, readiness and operator tools."
+  ]
+ },
+ {
+  "run": "Tesla",
+  "theme": "violet",
+  "type": "blurb",
+  "genre": "TESLA · YOUR QUESTIONS",
+  "sec": 35,
+  "touch": "Playbook ch. 04 + worksheet",
+  "q": "Four questions to ask.",
+  "body": "Which services does your team own, and how do they connect to Robotaxi operations? What would a successful first intern feature look like? Which correctness or reliability problems take the most time? Is the work more operational apps or platform integration?",
+  "deepT": "Why these",
+  "deep": [
+   "They clear up the team’s real scope without leaning on anything secondhand, and show you think about correctness the way they do."
+  ]
+ }
+];
+const N = CARDS.length;
+const feed = document.getElementById('feed');
+const st = CARDS.map(() => ({ms:0, since:0, liked:false, kept:false, conf:null, pick:null, mode:1, cmode:0, open:false}));
+const runs = [];
+CARDS.forEach((c, i) => { c.i = i; let r = runs[runs.length - 1]; if (!r || r.name !== c.run) runs.push(r = {name: c.run, cards: []}); r.cards.push(c); });
+
+const ico = {
+  heart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  heartF:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  keep:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>',
+  arrow:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+};
+const seg = (c) => `<div><div class="k" style="margin-bottom:8px">First, how sure are you?</div><div class="seg"><button data-a="conf" data-v="sure">I know this</button><button data-a="conf" data-v="guess">Guessing</button></div></div>`;
+
+function body(c) {
+  const s = st[c.i];
+  switch (c.type) {
+    case 'source': return `<p class="hook">${c.hook}</p><p class="ar" lang="ar">${c.ar}</p><p class="tr">${c.tr}</p><div class="ref"><b>${c.ref}</b><span>${c.refNote}</span></div>`;
+    case 'quiz': return `<h2 class="q ${c.q.length > 90 ? 'sm' : ''}">${c.q}</h2>${seg(c)}<div class="opts">${c.opts.map((o, k) => `<button class="opt" data-a="opt" data-v="${k}"><span class="l">${'ABCD'[k]}</span><span>${o}</span><span class="m"></span></button>`).join('')}</div><div class="verdict"><b class="vt"></b><p class="p">${c.expl}</p></div>`;
+    case 'myth': return `<div class="stamp">${c.ans.toUpperCase()}</div><h2 class="q xl">${c.q}</h2>${seg(c)}<div class="mf"><button data-a="mf" data-v="Myth">Myth</button><button data-a="mf" data-v="Fact">Fact</button></div><div class="verdict"><b class="vt"></b><p class="p">${c.expl}</p></div>`;
+    case 'blurb': return `<h2 class="q xl">${c.q}</h2><p class="p">${c.body}</p>`;
+    case 'concept': return `<h2 class="q">${c.q}</h2><p class="p" style="font-size:15px">${c.body}</p><div class="seg">${c.modes.map((m, k) => `<button data-a="mode" data-v="${k}" class="${k === s.mode ? 'on' : ''}">${m.label}</button>`).join('')}</div><div class="cbody">${modeHTML(c.modes[s.mode])}</div>`;
+    case 'code': return `<h2 class="q ${c.q.length > 60 ? 'sm' : ''}">${c.q}</h2><p class="p" style="font-size:15px">${c.body}</p>${c.modes.length > 1 ? `<div class="seg">${c.modes.map((m, k) => `<button data-a="mode" data-v="${k}" class="${k === s.cmode ? 'on' : ''}">${m.label}</button>`).join('')}</div>` : ''}<div class="cbody">${codeHTML(c.modes[s.cmode])}</div>`;
+    case 'flow': return `<h2 class="q">${c.q}</h2><div class="steps">${c.steps.map((x, k) => stepHTML(x, k)).join('')}</div><p class="p" style="font-size:15px;color:var(--mute)">${c.foot}</p>`;
+    case 'recall': return `<div class="slip"><div class="h"><span>YOU → CHATGPT</span><span>${c.date}</span></div><p>${c.ask}</p></div><div class="k">The part worth keeping</div><h2 class="q">${c.q}</h2><p class="p" style="font-size:15px">${c.body}</p>`;
+    case 'stat': return `<div class="k">${c.q}</div><div class="stat"><b>${c.big}<small> ${c.unit}</small></b></div><div class="rows">${c.rows.map(r => `<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div><p class="p" style="font-weight:600">${c.foot}</p>`;
+  }
+}
+const stepHTML = (x, k) => `<div class="step" style="animation-delay:${k * 70}ms"><span class="n">${String(k + 1).padStart(2, '0')}</span><div class="s ${x[2]}"><span>${x[0]}</span><i>${x[1]}</i></div></div>`;
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const codeHTML = (m) => `<pre class="code">${esc(m.code)}</pre><div class="out"><span>→</span><code>${esc(m.out)}</code></div>`;
+const modeHTML = (m) => `<div class="steps">${m.steps.map((x, k) => stepHTML(x, k)).join('')}</div><div class="big"><b>${m.big}</b><span>${m.note}</span></div>`;
+
+function cardHTML(c) {
+  const s = st[c.i];
+  return `<article class="card t-${c.theme}" data-i="${c.i}" aria-label="Card ${c.i + 1} of ${N}">
+    <div class="top"><div class="meta"><span class="g">${c.genre}</span><span class="n">≈${c.sec}s · ${String(c.i + 1).padStart(2, '0')} / ${N}</span></div><div class="bar"><b style="width:${((c.i + 1) / N * 100).toFixed(1)}%"></b></div></div>
+    <div class="main">${body(c)}</div>
+    <div class="foot"><span class="touch">↳ ${c.touch}</span><div class="acts">
+      <button class="ib" data-a="like" aria-label="Like" aria-pressed="false">${ico.heart}</button>
+      <button class="ib" data-a="keep" aria-label="Bookmark" aria-pressed="false">${ico.keep}</button>
+      <button class="deep" data-a="deep">Go deeper ${ico.arrow}</button></div></div>
+    <div class="burst">${ico.heartF}</div></article>`;
+}
+const endHTML = `<div class="runbox"><div class="run"><article class="card end" data-end="1" aria-label="End of drop">
+  <div class="top"><div class="meta"><span class="g">END OF DROP</span><span class="n">${N} / ${N}</span></div><div class="bar"><b style="width:100%"></b></div></div>
+  <div class="main" id="endBody"></div>
+  <div class="foot"><span class="touch">Saved on this device: likes, bookmarks, answers, time and your place.</span></div></article></div></div>`;
+
+feed.innerHTML = runs.map(r => `<div class="runbox"><div class="run">${r.cards.map(cardHTML).join('')}</div>${r.cards.length > 1 ? `<div class="dots" style="--dot:#fff">${r.cards.map((_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div>` : ''}</div>`).join('') + endHTML;
+function getDot(t) { return ({poster:'#141414', orange:'#141414', pad:'#17251d', news:'#1c1b19'})[t] || '#ffffff'; }
+
+const cardEl = (i) => feed.querySelector(`.card[data-i="${i}"]`);
+function act(el, a, v) {
+  const card = el.closest('.card'); if (!card || card.dataset.end) return;
+  const i = +card.dataset.i, c = CARDS[i], s = st[i];
+  if (a === 'conf' && s.pick === null) {
+    s.conf = v; card.querySelectorAll('[data-a="conf"]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    card.classList.remove('locked');
+  }
+  if (a === 'opt' && s.pick === null) {
+    if (!s.conf) { card.classList.add('locked'); flashConf(card); return; }
+    s.pick = +v; const right = s.pick === c.ans;
+    card.querySelectorAll('.opt').forEach((b, k) => { b.disabled = true; if (k === c.ans) { b.classList.add('right'); b.querySelector('.m').textContent = 'ANSWER'; } else if (k === s.pick) { b.classList.add('wrong'); b.querySelector('.m').textContent = 'YOURS'; } });
+    verdict(card, right, s.conf);
+  }
+  if (a === 'mf' && s.pick === null) {
+    if (!s.conf) { flashConf(card); return; }
+    s.pick = v; const right = v === c.ans;
+    card.querySelectorAll('[data-a="mf"]').forEach(b => { b.disabled = true; b.classList.add(b.dataset.v === c.ans ? 'right' : 'wrong'); });
+    verdict(card, right, s.conf);
+  }
+  if (a === 'mode') {
+    s.mode = +v; card.querySelectorAll('[data-a="mode"]').forEach(b => b.classList.toggle('on', +b.dataset.v === s.mode));
+    if (c.type === 'code') { s.cmode = +v; card.querySelectorAll('[data-a="mode"]').forEach(b => b.classList.toggle('on', +b.dataset.v === s.cmode)); card.querySelector('.cbody').innerHTML = codeHTML(c.modes[s.cmode]); return; }
+    card.querySelector('.cbody').innerHTML = modeHTML(c.modes[s.mode]);
+  }
+  if (a === 'like') setLike(i, !s.liked);
+  if (a === 'keep') { s.kept = !s.kept; el.classList.toggle('on', s.kept); el.setAttribute('aria-pressed', s.kept); }
+  if (a === 'deep') openSheet(i);
+}
+function flashConf(card) { const k = card.querySelector('.seg'); if (!k) return; k.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}], {duration:280}); }
+function verdict(card, right, conf) {
+  const t = right ? (conf === 'sure' ? 'Called it.' : 'Lucky guess. It still counts.') : (conf === 'sure' ? 'Confident miss. This one comes back in 3 days.' : 'Now you know.');
+  card.querySelector('.vt').textContent = t; card.classList.add('answered');
+}
+function setLike(i, on) {
+  const s = st[i], card = cardEl(i), b = card.querySelector('[data-a="like"]');
+  s.liked = on; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  if (on) { const bu = card.querySelector('.burst'); bu.classList.remove('go'); void bu.offsetWidth; bu.classList.add('go'); }
+}
+feed.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act(b, b.dataset.a, b.dataset.v); });
+let lastTap = 0, lastCard = -1;
+feed.addEventListener('pointerup', e => {
+  if (e.target.closest('button,a')) return;
+  const card = e.target.closest('.card'); if (!card || card.dataset.end) return;
+  const i = +card.dataset.i, now = performance.now();
+  if (i === lastCard && now - lastTap < 320) { if (!st[i].liked) setLike(i, true); else setLike(i, true); lastTap = 0; } else { lastTap = now; lastCard = i; }
+});
+
+const sheet = document.getElementById('sheet');
+function openSheet(i) {
+  const c = CARDS[i]; st[i].open = true;
+  document.getElementById('sh-t').textContent = c.deepT;
+  document.getElementById('sh-b').innerHTML = c.deep.map(p => `<p>${p}</p>`).join('');
+  const plain = (c.q || c.tr || '').replace(/<[^>]+>/g, '');
+  const prompt = encodeURIComponent(`I was reviewing this card in my recollection app: "${plain}". ${c.deep.join(' ').replace(/<[^>]+>/g, '')} Explain more, and tell me what I might be missing.`);
+  document.getElementById('sh-claude').href = 'https://claude.ai/new?q=' + prompt;
+  document.getElementById('sh-gpt').href = 'https://chatgpt.com/?q=' + prompt;
+  sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
+  document.getElementById('sh-x').focus();
+}
+function closeSheet() { sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); }
+document.getElementById('sh-x').addEventListener('click', closeSheet);
+sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+
+let visible = new Set();
+const io = new IntersectionObserver(ents => {
+  const now = performance.now();
+  for (const en of ents) {
+    const el = en.target;
+    if (el.dataset.end) { if (en.isIntersecting) renderEnd(); continue; }
+    const i = +el.dataset.i, s = st[i];
+    if (en.intersectionRatio >= 0.6 && !visible.has(i)) { visible.add(i); s.since = now; }
+    else if (en.intersectionRatio < 0.6 && visible.has(i)) { visible.delete(i); s.ms += now - s.since; }
+  }
+}, {threshold:[0, 0.6, 1]});
+feed.querySelectorAll('.card').forEach(el => io.observe(el));
+const KEY = 'tesla-drop-v1';
+let resetArmed = false;
+const keyOf = (c) => (c.run + '|' + (c.q || c.ref)).slice(0, 120);
+function save() {
+  try {
+    const now = performance.now(), cards = {};
+    CARDS.forEach((c, i) => { const s = st[i]; const ms = s.ms + (visible.has(i) ? now - s.since : 0);
+      if (s.liked || s.kept || s.pick !== null || s.open || ms > 500) cards[keyOf(c)] = {l: s.liked, k: s.kept, c: s.conf, p: s.pick, o: s.open, ms: Math.round(ms)}; });
+    const runIdx = Math.round(feed.scrollTop / feed.clientHeight), rb = feed.children[runIdx], run = rb && rb.querySelector('.run');
+    localStorage.setItem(KEY, JSON.stringify({cards, pos: [runIdx, run ? Math.round(run.scrollLeft / run.clientWidth) : 0], at: Date.now()}));
+  } catch (e) {}
+}
+function restore() {
+  let data = null; try { data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!data) return;
+  CARDS.forEach((c, i) => {
+    const d = data.cards[keyOf(c)]; if (!d) return; const s = st[i], card = cardEl(i);
+    s.ms = d.ms || 0; s.open = !!d.o;
+    if (d.l) { s.liked = true; const b = card.querySelector('[data-a="like"]'); b.classList.add('on'); b.setAttribute('aria-pressed', true); }
+    if (d.k) { s.kept = true; const b = card.querySelector('[data-a="keep"]'); b.classList.add('on'); b.setAttribute('aria-pressed', true); }
+    if (d.c && d.p !== null && d.p !== undefined) {
+      s.conf = d.c; s.pick = d.p;
+      card.querySelectorAll('[data-a="conf"]').forEach(b => b.classList.toggle('on', b.dataset.v === d.c));
+      if (c.type === 'quiz') card.querySelectorAll('.opt').forEach((b, k) => { b.disabled = true; if (k === c.ans) { b.classList.add('right'); b.querySelector('.m').textContent = 'ANSWER'; } else if (k === d.p) { b.classList.add('wrong'); b.querySelector('.m').textContent = 'YOURS'; } });
+      if (c.type === 'myth') card.querySelectorAll('[data-a="mf"]').forEach(b => { b.disabled = true; b.classList.add(b.dataset.v === c.ans ? 'right' : 'wrong'); });
+      verdict(card, d.p === c.ans, d.c);
+    }
+  });
+  if (data.pos) requestAnimationFrame(() => {
+    const [r, k] = data.pos; feed.scrollTo({top: r * feed.clientHeight});
+    const run = feed.children[r] && feed.children[r].querySelector('.run'); if (run) run.scrollTo({left: k * run.clientWidth});
+  });
+}
+restore();
+feed.addEventListener('click', () => setTimeout(save, 0));
+let saveT; feed.addEventListener('scroll', () => { clearTimeout(saveT); saveT = setTimeout(save, 400); }, {passive: true});
+feed.querySelectorAll('.run').forEach(r => r.addEventListener('scroll', () => { clearTimeout(saveT); saveT = setTimeout(save, 400); }, {passive: true}));
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+setInterval(save, 5000);
+
+document.addEventListener('visibilitychange', () => {
+  const now = performance.now();
+  visible.forEach(i => { if (document.hidden) st[i].ms += now - st[i].since; else st[i].since = now; });
+});
+feed.querySelectorAll('.runbox').forEach(rb => {
+  const run = rb.querySelector('.run'), dots = rb.querySelectorAll('.dots i');
+  if (!dots.length) return;
+  run.addEventListener('scroll', () => { const k = Math.round(run.scrollLeft / run.clientWidth); dots.forEach((d, j) => d.classList.toggle('on', j === k)); }, {passive:true});
+});
+
+function renderEnd() {
+  const now = performance.now();
+  const secs = st.map((s, i) => { const live = visible.has(i) ? now - s.since : 0; return Math.min((s.ms + live) / 1000, CARDS[i].sec * 3); });
+  const seen = secs.filter(x => x >= 2).length;
+  const total = secs.reduce((a, b) => a + b, 0);
+  const answered = st.filter(s => s.pick !== null);
+  const misses = CARDS.filter((c, i) => st[i].pick !== null && st[i].conf === 'sure' && (c.type === 'quiz' ? st[i].pick !== c.ans : st[i].pick !== c.ans));
+  const right = CARDS.filter((c, i) => st[i].pick !== null && st[i].pick === c.ans).length;
+  const score = CARDS.map((c, i) => ({c, r: secs[i] / c.sec, s: secs[i], w: secs[i] / c.sec + (st[i].liked ? 1 : 0) + (st[i].kept ? 1 : 0) + (st[i].open ? 1.5 : 0) - (secs[i] < 2 ? 1 : 0)}));
+  const top = [...score].sort((a, b) => b.w - a.w).slice(0, 8);
+  const hot = [...new Set([...score].sort((a, b) => b.w - a.w).map(x => x.c.run))].slice(0, 3);
+  const cold = [...new Set([...score].sort((a, b) => a.w - b.w).map(x => x.c.run))].slice(0, 2);
+  document.getElementById('endBody').innerHTML = `
+    <h2>That’s the drop.</h2>
+    <div class="tri"><div><b>${Math.round(total / 60)}m</b><span>reading time</span></div><div><b>${seen}</b><span>cards read</span></div><div><b style="color:#e8957a">${misses.length}</b><span>confident misses</span></div></div>
+    <div class="k">What the app measured: time vs expected</div>
+    <div class="dw">${top.map(x => `<div><span>${(x.c.q || x.c.ref).replace(/<[^>]+>/g, '')}</span><i style="width:${Math.min(100, x.r * 60).toFixed(0)}%"></i><em>${Math.round(x.s)}s</em></div>`).join('')}</div>
+    <p class="lrn">${seen < 3 ? 'Swipe back through a few cards and return here to see this fill in.' : `Quizzes: ${right} of ${answered.length} right. Likes: ${st.filter(s => s.liked).length}. Bookmarks: ${st.filter(s => s.kept).length}. Go deeper: ${st.filter(s => s.open).length}.<br>The ranker would lean toward <b>${hot.join(', ')}</b> and show less <b>${cold.join(', ')}</b> next drop.`}</p>
+    <span class="sample">Times are capped at 3× each card’s expected reading time. Progress saves on this device.</span><button class="reset" id="reset">Start fresh</button>`;
+  document.getElementById('reset').onclick = () => { if (resetArmed) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); } else { resetArmed = true; document.getElementById('reset').textContent = 'Tap again to clear all progress'; } };
+}
+
+document.addEventListener('keydown', e => {
+  if (sheet.classList.contains('open')) { if (e.key === 'Escape') closeSheet(); return; }
+  const h = feed.clientHeight, idx = Math.round(feed.scrollTop / h), rb = feed.children[idx], run = rb && rb.querySelector('.run');
+  if (e.key === 'ArrowDown') { e.preventDefault(); feed.scrollTo({top:(idx + 1) * h, behavior:'smooth'}); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); feed.scrollTo({top:(idx - 1) * h, behavior:'smooth'}); }
+  if (run && e.key === 'ArrowRight') { e.preventDefault(); run.scrollBy({left:run.clientWidth, behavior:'smooth'}); }
+  if (run && e.key === 'ArrowLeft') { e.preventDefault(); run.scrollBy({left:-run.clientWidth, behavior:'smooth'}); }
+});
+}
+</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>

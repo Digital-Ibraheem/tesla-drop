@@ -22,7 +22,7 @@
 @font-face{font-family:"JetBrains Mono";font-weight:600;font-style:normal;font-display:swap;src:url(jetbrains-mono-latin-600-normal.woff2) format("woff2")}
 </style>
 <title>Tesla interview drop</title>
-<meta name="claude:search" content="A phone-style study feed for a software engineering interview: full-screen text cards you swipe up between topics and sideways within a topic. Cards include quizzes with a confidence tap, myth-or-fact, Quran source cards, concept steppers and recall slips. It tracks time on each card and shows an activity summary at the end, like a short-form video feed made of designed text cards.">
+<meta name="claude:search" content="A phone-style study feed for a software engineering interview: full-screen text cards you swipe up between topics and sideways within a topic. Cards include quizzes with a confidence tap, myth-or-fact, Quran source cards, concept steppers and recall slips, with a topic menu to jump between or hide topics. It tracks time on each card and shows an activity summary at the end, like a short-form video feed made of designed text cards.">
 
 <style>
 /* VOICE: a feed that feels like flipping printed cards, each genre its own paper
@@ -59,12 +59,21 @@ button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 <div class="wrap">
   <aside class="note">
     <h1>Tesla interview drop</h1>
-    <p>108 cards in 20 topics, mostly systems and language knowledge: OS, concurrency, Python and Go, networking, cloud and Kubernetes, deploys and observability, databases, distributed systems, Kafka, frontend, plus your stories and Tesla context.</p><p>Swipe sideways to go deeper in a topic, up to move to the next one. Code outputs were run in a container.</p>
+    <p>100 cards in 18 topics: OS, concurrency, Python and Go, networking, cloud and Kubernetes, deploys and observability, databases, distributed systems, Kafka, frontend and LLM systems, plus your own projects.</p><p>Swipe sideways to go deeper in a topic, up to move to the next one. Code outputs were run in a container.</p>
     <p>Double-tap to like, bookmark what you want to revisit. The last card shows your time on each card and your confident misses.</p>
     <p>On a computer: <kbd>↑</kbd> <kbd>↓</kbd> between topics, <kbd>←</kbd> <kbd>→</kbd> inside one.</p>
   </aside>
   <main class="phone" aria-label="Card feed">
     <div class="feed" id="feed"></div>
+    <div class="sheet tsheet" id="tsheet" aria-hidden="true">
+      <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="ts-t">
+        <div class="grab"></div>
+        <div class="ts-head"><h2 id="ts-t">Topics</h2><span id="ts-sum"></span></div>
+        <p class="ts-hint">Tap a topic to jump to where you left off. Untick topics to hide them from the feed.</p>
+        <div id="tlist"></div>
+        <div class="sh-acts"><button class="sh-btn alt" id="ts-all">Show all</button><button class="sh-btn" id="ts-done">Done</button></div>
+      </div>
+    </div>
     <div class="sheet" id="sheet" aria-hidden="true">
       <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="sh-t">
         <div class="grab"></div>
@@ -188,6 +197,21 @@ h2.q.sm{font-size:24px}
 .sh-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 .sh-btn{height:48px;border-radius:24px;background:#1a1a1a;color:#f6f4ee;text-decoration:none;display:grid;place-items:center;font-weight:600;font-size:14px}
 .sh-btn.alt{background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a}
+.mr{display:flex;align-items:center;gap:8px}
+.idxb{width:34px;height:34px;margin:-10px -8px -10px 0;border-radius:17px;border:none;background:transparent;color:var(--mute);display:grid;place-items:center}
+.idxb:active{background:var(--line)}
+.ts-head{display:flex;justify-content:space-between;align-items:baseline}
+#ts-sum{font:12px "JetBrains Mono",monospace;color:#6b675e}
+.ts-hint{margin:0 0 12px;font-size:14px;color:#55534d;line-height:1.45}
+#tlist{display:flex;flex-direction:column;border-top:1px solid #dedad0}
+.trow{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;border-bottom:1px solid #dedad0}
+.trow input{width:22px;height:22px;margin:0 auto;accent-color:#1a1a1a}
+.tgo{display:flex;flex-direction:column;gap:5px;text-align:left;border:none;background:transparent;padding:11px 4px 11px 0;color:#1a1a1a}
+.tgo .tn{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.tgo .tn i{font:12px "JetBrains Mono",monospace;font-style:normal;color:#6b675e;white-space:nowrap}
+.tgo .tb{height:4px;border-radius:2px;background:#e3dfd5;overflow:hidden}.tgo .tb b{display:block;height:100%;background:#1a1a1a}
+.trow.cur .tn span::after{content:" · you are here";font-weight:400;color:#6b675e;font-size:12px}
+.trow.off .tgo{opacity:.45}
 .sh-close{width:100%;height:46px;margin-top:10px;border:none;background:transparent;color:#55534d;font-size:14px}
 .end{--bg:#0f1f1a;--ink:#eae3cf;--mute:#a9a592;--acc:#c9a45c;--line:#2a403a;--accInk:#0f1f1a;--soft:#16302a}
 .end .main{justify-content:flex-start;padding-top:22px;overflow-y:auto}
@@ -208,72 +232,6 @@ h2.q.sm{font-size:24px}
 <script>
 {
 const CARDS = [
- {
-  "run": "Interview",
-  "theme": "ink",
-  "type": "blurb",
-  "genre": "THE INTERVIEW",
-  "sec": 25,
-  "touch": "Confirmation email · Dec 10",
-  "q": "Jan 12, 1:00 PM Toronto. 45 minutes. Coding.",
-  "body": "Microsoft Teams with Anup Sankarraman, Sr Software Engineer. The recruiter calls it a <b>technical coding interview</b>. Join five minutes early, camera on, pencil and paper nearby.",
-  "deepT": "Times to keep straight",
-  "deep": [
-   "10:00–10:45 AM PST, 12:00–12:45 PM in Austin, 1:00–1:45 PM in Toronto. Use the live Teams link in the confirmation email; the schedule is subject to change.",
-   "Scheduling or access problems go to the coordinator. Team or process questions go to the recruiter."
-  ]
- },
- {
-  "run": "Interview",
-  "theme": "news",
-  "type": "blurb",
-  "genre": "THE ROLE",
-  "sec": 35,
-  "touch": "Job listing 291830",
-  "q": "Robotaxi Software, Austin, summer 2027.",
-  "body": "Full-stack apps for market launches and fleet operations: fleet planning, vehicle readiness, rider support and real-time response. Stack: <b>Go and Python APIs</b>, event-driven systems with <b>Kafka</b>, <b>React and TypeScript</b>.",
-  "deepT": "What else the listing says",
-  "deep": [
-   "On-site, about 12 weeks minimum from around May 2027, 40 hours a week, with a mentor.",
-   "It also mentions LLM and automation features, tests, code review, CI/CD, monitoring and reliability. Expect questions that touch production habits, not just algorithms."
-  ]
- },
- {
-  "run": "Interview",
-  "theme": "orange",
-  "type": "myth",
-  "genre": "MYTH OR FACT · RULES",
-  "sec": 25,
-  "touch": "Recruiter instructions · Dec 10",
-  "q": "An AI notetaker on the call is fine, as long as it doesn’t answer for you.",
-  "ans": "Myth",
-  "expl": "Tesla prohibits AI tools during the interview, including AI transcription, notetaking and recording. The recruiter says it can disqualify you and affect future applications. Close every assistant before you join.",
-  "deepT": "What Tesla does ask for",
-  "deep": [
-   "Camera on. Be ready to discuss education, internships, personal projects and your own contributions, and to explain a problem you solved from first principles."
-  ]
- },
- {
-  "run": "Interview",
-  "theme": "lapis",
-  "type": "quiz",
-  "genre": "TESLA · TERMS",
-  "sec": 30,
-  "touch": "Tesla support + Q3 2026 update",
-  "q": "Which one is the vehicle?",
-  "opts": [
-   "FSD (Supervised)",
-   "Robotaxi",
-   "Cybercab",
-   "Autopilot"
-  ],
-  "ans": 2,
-  "expl": "FSD (Supervised) is driver assistance that needs active supervision. Robotaxi is the ride service. Cybercab is the vehicle named in the Q3 2026 update. Don’t use them interchangeably.",
-  "deepT": "Why precision here matters",
-  "deep": [
-   "Mixing up the service, the vehicle and a supervised driver-assist product is an easy way to sound like you read headlines instead of sources."
-  ]
- },
  {
   "run": "Loop",
   "theme": "pad",
@@ -2282,47 +2240,6 @@ const CARDS = [
   ]
  },
  {
-  "run": "Stories",
-  "theme": "poster",
-  "type": "flow",
-  "genre": "BEHAVIORAL · STAR",
-  "sec": 30,
-  "touch": "Playbook ch. 07",
-  "q": "STAR in two minutes.",
-  "steps": [
-   [
-    "Situation",
-    "15 s",
-    ""
-   ],
-   [
-    "Task",
-    "15 s",
-    ""
-   ],
-   [
-    "Action",
-    "60 s",
-    "hot"
-   ],
-   [
-    "Result",
-    "20 s",
-    ""
-   ],
-   [
-    "Reflection",
-    "10 s",
-    ""
-   ]
-  ],
-  "foot": "“I” for your work, “we” only for real team decisions.",
-  "deepT": "Six stories to have ready",
-  "deep": [
-   "Hard debugging, concurrency correctness, end-to-end ownership, constraints and priorities, disagreement or feedback, and a real failure with what you changed after."
-  ]
- },
- {
   "run": "Design",
   "theme": "news",
   "type": "blurb",
@@ -2390,64 +2307,6 @@ const CARDS = [
   "deep": [
    "A source goes silent, events arrive twice, a release changes the schema, an operator retries after a timeout. Say which actions fail closed and which can show stale reads."
   ]
- },
- {
-  "run": "Tesla",
-  "theme": "news",
-  "type": "blurb",
-  "genre": "TESLA · STRATEGY",
-  "sec": 30,
-  "touch": "Tesla About + Master Plan IV",
-  "q": "Read Master Plan Part IV.",
-  "body": "Published September 1, 2025, it links sustainability, manufacturing scale and AI in the physical world, and Tesla’s About page now leads with abundance. Pick one line you genuinely connect to your own work.",
-  "deepT": "Why it matters",
-  "deep": [
-   "Tesla’s instructions ask candidates to research beyond surface facts, naming Master Plans, shareholder material and Impact Reports."
-  ]
- },
- {
-  "run": "Tesla",
-  "theme": "ink",
-  "type": "stat",
-  "genre": "TESLA · ROBOTAXI",
-  "sec": 30,
-  "touch": "Tesla Q3 2026 update",
-  "q": "Robotaxi, as Tesla reported it in Q3 2026",
-  "big": "Sep 3",
-  "unit": "2026",
-  "rows": [
-   [
-    "Cybercab rides start",
-    "Austin"
-   ],
-   [
-    "Unsupervised miles",
-    "~2 million"
-   ],
-   [
-    "Wait times",
-    "down"
-   ]
-  ],
-  "foot": "Tesla-reported and dated. Check the newest update before quoting.",
-  "deepT": "Why ops software matters here",
-  "deep": [
-   "Tesla tied shorter waits to fleet supply and orchestration. That’s the layer this team builds: availability, readiness and operator tools."
-  ]
- },
- {
-  "run": "Tesla",
-  "theme": "violet",
-  "type": "blurb",
-  "genre": "TESLA · YOUR QUESTIONS",
-  "sec": 35,
-  "touch": "Playbook ch. 04 + worksheet",
-  "q": "Four questions to ask.",
-  "body": "Which services does your team own, and how do they connect to Robotaxi operations? What would a successful first intern feature look like? Which correctness or reliability problems take the most time? Is the work more operational apps or platform integration?",
-  "deepT": "Why these",
-  "deep": [
-   "They clear up the team’s real scope without leaning on anything secondhand, and show you think about correctness the way they do."
-  ]
  }
 ];
 const N = CARDS.length;
@@ -2486,7 +2345,7 @@ const modeHTML = (m) => `<div class="steps">${m.steps.map((x, k) => stepHTML(x, 
 function cardHTML(c) {
   const s = st[c.i];
   return `<article class="card t-${c.theme}" data-i="${c.i}" aria-label="Card ${c.i + 1} of ${N}">
-    <div class="top"><div class="meta"><span class="g">${c.genre}</span><span class="n">≈${c.sec}s · ${String(c.i + 1).padStart(2, '0')} / ${N}</span></div><div class="bar"><b style="width:${((c.i + 1) / N * 100).toFixed(1)}%"></b></div></div>
+    <div class="top"><div class="meta"><span class="g">${c.genre}</span><span class="mr"><span class="n">≈${c.sec}s · ${String(c.i + 1).padStart(2, '0')} / ${N}</span><button class="idxb" data-a="topics" aria-label="Choose topics"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></div><div class="bar"><b style="width:${((c.i + 1) / N * 100).toFixed(1)}%"></b></div></div>
     <div class="main">${body(c)}</div>
     <div class="foot"><span class="touch">↳ ${c.touch}</span><div class="acts">
       <button class="ib" data-a="like" aria-label="Like" aria-pressed="false">${ico.heart}</button>
@@ -2495,15 +2354,16 @@ function cardHTML(c) {
     <div class="burst">${ico.heartF}</div></article>`;
 }
 const endHTML = `<div class="runbox"><div class="run"><article class="card end" data-end="1" aria-label="End of drop">
-  <div class="top"><div class="meta"><span class="g">END OF DROP</span><span class="n">${N} / ${N}</span></div><div class="bar"><b style="width:100%"></b></div></div>
+  <div class="top"><div class="meta"><span class="g">END OF DROP</span><span class="mr"><span class="n">${N} / ${N}</span><button class="idxb" data-a="topics" aria-label="Choose topics"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></span></div><div class="bar"><b style="width:100%"></b></div></div>
   <div class="main" id="endBody"></div>
   <div class="foot"><span class="touch">Saved on this device: likes, bookmarks, answers, time and your place.</span></div></article></div></div>`;
 
-feed.innerHTML = runs.map(r => `<div class="runbox"><div class="run">${r.cards.map(cardHTML).join('')}</div>${r.cards.length > 1 ? `<div class="dots" style="--dot:#fff">${r.cards.map((_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div>` : ''}</div>`).join('') + endHTML;
+feed.innerHTML = runs.map(r => `<div class="runbox" data-run="${r.name}"><div class="run">${r.cards.map(cardHTML).join('')}</div>${r.cards.length > 1 ? `<div class="dots" style="--dot:#fff">${r.cards.map((_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div>` : ''}</div>`).join('') + endHTML;
 function getDot(t) { return ({poster:'#141414', orange:'#141414', pad:'#17251d', news:'#1c1b19'})[t] || '#ffffff'; }
 
 const cardEl = (i) => feed.querySelector(`.card[data-i="${i}"]`);
 function act(el, a, v) {
+  if (a === 'topics') return openTopics();
   const card = el.closest('.card'); if (!card || card.dataset.end) return;
   const i = +card.dataset.i, c = CARDS[i], s = st[i];
   if (a === 'conf' && s.pick === null) {
@@ -2581,20 +2441,45 @@ feed.querySelectorAll('.card').forEach(el => io.observe(el));
 const KEY = 'tesla-drop-v1';
 let resetArmed = false;
 const keyOf = (c) => (c.run + '|' + (c.q || c.ref)).slice(0, 120);
+const LABELS = {Interview:'The interview', Loop:'Coding loop', OS:'Operating systems', Concurrency:'Concurrency', Python:'Python', Go:'Go', Networking:'Networking', Cloud:'Cloud & Kubernetes', Delivery:'Deploys & observability', Databases:'Databases', Data:'Data stores', Distributed:'Distributed systems', APIs:'APIs', Kafka:'Kafka', Reliability:'Reliability', Frontend:'Frontend', LLM:'LLM systems', Stories:'Your stories', Design:'System design', Tesla:'Tesla context'};
+let runPos = {}, hidden = new Set(), restoring = true;
+const boxes = () => [...feed.querySelectorAll('.runbox')].filter(b => b.style.display !== 'none');
+function currentBox() {
+  const t = feed.scrollTop; let best = null, d = Infinity;
+  boxes().forEach(b => { const x = Math.abs(b.offsetTop - t); if (x < d) { d = x; best = b; } });
+  return best;
+}
+function snapshotPos() {
+  feed.querySelectorAll('.runbox[data-run]').forEach(b => { const r = b.querySelector('.run'); if (b.style.display !== 'none' && r.clientWidth) runPos[b.dataset.run] = Math.round(r.scrollLeft / r.clientWidth); });
+}
 function save() {
+  if (restoring) return;
   try {
     const now = performance.now(), cards = {};
     CARDS.forEach((c, i) => { const s = st[i]; const ms = s.ms + (visible.has(i) ? now - s.since : 0);
       if (s.liked || s.kept || s.pick !== null || s.open || ms > 500) cards[keyOf(c)] = {l: s.liked, k: s.kept, c: s.conf, p: s.pick, o: s.open, ms: Math.round(ms)}; });
-    const runIdx = Math.round(feed.scrollTop / feed.clientHeight), rb = feed.children[runIdx], run = rb && rb.querySelector('.run');
-    localStorage.setItem(KEY, JSON.stringify({cards, pos: [runIdx, run ? Math.round(run.scrollLeft / run.clientWidth) : 0], at: Date.now()}));
+    snapshotPos();
+    const cb = currentBox();
+    localStorage.setItem(KEY, JSON.stringify({cards, runPos, cur: cb ? (cb.dataset.run || 'END') : null, hidden: [...hidden], at: Date.now()}));
   } catch (e) {}
+}
+function applyHidden() {
+  feed.querySelectorAll('.runbox[data-run]').forEach(b => { b.style.display = hidden.has(b.dataset.run) ? 'none' : ''; });
+}
+function restoreRuns() {
+  feed.querySelectorAll('.runbox[data-run]').forEach(b => { const k = runPos[b.dataset.run]; const r = b.querySelector('.run'); if (k && r.clientWidth) r.scrollLeft = k * r.clientWidth; });
+}
+function jumpTo(name) {
+  const b = name === 'END' ? feed.lastElementChild : feed.querySelector(`.runbox[data-run="${name}"]`);
+  if (!b || b.style.display === 'none') return;
+  feed.scrollTop = b.offsetTop;
+  const r = b.querySelector('.run'), k = runPos[name] || 0; if (r && r.clientWidth) r.scrollLeft = k * r.clientWidth;
 }
 function restore() {
   let data = null; try { data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  if (!data) return;
+  if (!data) { restoring = false; return; }
   CARDS.forEach((c, i) => {
-    const d = data.cards[keyOf(c)]; if (!d) return; const s = st[i], card = cardEl(i);
+    const d = (data.cards || {})[keyOf(c)]; if (!d) return; const s = st[i], card = cardEl(i);
     s.ms = d.ms || 0; s.open = !!d.o;
     if (d.l) { s.liked = true; const b = card.querySelector('[data-a="like"]'); b.classList.add('on'); b.setAttribute('aria-pressed', true); }
     if (d.k) { s.kept = true; const b = card.querySelector('[data-a="keep"]'); b.classList.add('on'); b.setAttribute('aria-pressed', true); }
@@ -2606,11 +2491,39 @@ function restore() {
       verdict(card, d.p === c.ans, d.c);
     }
   });
-  if (data.pos) requestAnimationFrame(() => {
-    const [r, k] = data.pos; feed.scrollTo({top: r * feed.clientHeight});
-    const run = feed.children[r] && feed.children[r].querySelector('.run'); if (run) run.scrollTo({left: k * run.clientWidth});
-  });
+  runPos = data.runPos || {};
+  if (data.pos && !data.cur) { const b = feed.children[data.pos[0]]; if (b && b.dataset.run) { runPos[b.dataset.run] = data.pos[1]; data.cur = b.dataset.run; } }
+  hidden = new Set((data.hidden || []).filter(n => LABELS[n]));
+  applyHidden();
+  requestAnimationFrame(() => { restoreRuns(); if (data.cur) jumpTo(data.cur); setTimeout(() => { restoring = false; }, 300); });
 }
+const tsheet = document.getElementById('tsheet');
+function topicStats(name) {
+  const cs = CARDS.filter(c => c.run === name); const seen = cs.filter(c => st[c.i].ms > 2000 || st[c.i].pick !== null).length;
+  return {n: cs.length, seen};
+}
+function renderTopics() {
+  snapshotPos();
+  const cb = currentBox(), cur = cb && cb.dataset.run;
+  const names = runs.map(r => r.name); let seenAll = 0;
+  document.getElementById('tlist').innerHTML = names.map(n => { const t = topicStats(n); seenAll += t.seen; const on = !hidden.has(n);
+    return `<div class="trow ${n === cur ? 'cur' : ''} ${on ? '' : 'off'}"><input type="checkbox" data-t="${n}" ${on ? 'checked' : ''} aria-label="Show ${LABELS[n]}"><button class="tgo" data-go="${n}"><span class="tn"><span>${LABELS[n]}</span><i>${t.seen}/${t.n}</i></span><span class="tb"><b style="width:${Math.round(t.seen / t.n * 100)}%"></b></span></button></div>`; }).join('');
+  document.getElementById('ts-sum').textContent = `${seenAll}/${N} seen`;
+}
+function openTopics() { renderTopics(); tsheet.classList.add('open'); tsheet.setAttribute('aria-hidden', 'false'); }
+function closeTopics() { tsheet.classList.remove('open'); tsheet.setAttribute('aria-hidden', 'true'); save(); }
+tsheet.addEventListener('click', e => {
+  if (e.target === tsheet || e.target.id === 'ts-done') return closeTopics();
+  if (e.target.id === 'ts-all') { snapshotPos(); hidden.clear(); applyHidden(); restoreRuns(); renderTopics(); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { const n = go.dataset.go; if (hidden.has(n)) { hidden.delete(n); applyHidden(); restoreRuns(); } closeTopics(); requestAnimationFrame(() => jumpTo(n)); }
+});
+tsheet.addEventListener('change', e => {
+  const n = e.target.dataset.t; if (!n) return; snapshotPos(); const cb = currentBox(), cur = cb && cb.dataset.run;
+  if (e.target.checked) hidden.delete(n); else hidden.add(n);
+  if (hidden.size === runs.length) { hidden.delete(n); e.target.checked = true; }
+  applyHidden(); restoreRuns(); if (cur && !hidden.has(cur)) jumpTo(cur); renderTopics();
+});
 restore();
 feed.addEventListener('click', () => setTimeout(save, 0));
 let saveT; feed.addEventListener('scroll', () => { clearTimeout(saveT); saveT = setTimeout(save, 400); }, {passive: true});
@@ -2652,9 +2565,10 @@ function renderEnd() {
 
 document.addEventListener('keydown', e => {
   if (sheet.classList.contains('open')) { if (e.key === 'Escape') closeSheet(); return; }
-  const h = feed.clientHeight, idx = Math.round(feed.scrollTop / h), rb = feed.children[idx], run = rb && rb.querySelector('.run');
-  if (e.key === 'ArrowDown') { e.preventDefault(); feed.scrollTo({top:(idx + 1) * h, behavior:'smooth'}); }
-  if (e.key === 'ArrowUp') { e.preventDefault(); feed.scrollTo({top:(idx - 1) * h, behavior:'smooth'}); }
+  if (tsheet.classList.contains('open')) { if (e.key === 'Escape') closeTopics(); return; }
+  const bx = boxes(), rb = currentBox(), idx = bx.indexOf(rb), run = rb && rb.querySelector('.run');
+  if (e.key === 'ArrowDown' && bx[idx + 1]) { e.preventDefault(); feed.scrollTo({top: bx[idx + 1].offsetTop, behavior:'smooth'}); }
+  if (e.key === 'ArrowUp' && bx[idx - 1]) { e.preventDefault(); feed.scrollTo({top: bx[idx - 1].offsetTop, behavior:'smooth'}); }
   if (run && e.key === 'ArrowRight') { e.preventDefault(); run.scrollBy({left:run.clientWidth, behavior:'smooth'}); }
   if (run && e.key === 'ArrowLeft') { e.preventDefault(); run.scrollBy({left:-run.clientWidth, behavior:'smooth'}); }
 });

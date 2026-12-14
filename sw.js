@@ -1,4 +1,4 @@
-const CACHE = 'tesla-drop-v1';
+const CACHE = 'tesla-drop-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png',   "./big-shoulders-display-latin-800-normal.woff2",  "./big-shoulders-display-latin-900-normal.woff2",  "./jetbrains-mono-latin-400-normal.woff2",  "./jetbrains-mono-latin-600-normal.woff2",  "./schibsted-grotesk-latin-400-normal.woff2",  "./schibsted-grotesk-latin-500-normal.woff2",  "./schibsted-grotesk-latin-600-normal.woff2",  "./schibsted-grotesk-latin-800-normal.woff2",  "./schibsted-grotesk-latin-900-normal.woff2"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
